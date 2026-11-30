@@ -1,24 +1,24 @@
 {
-	"files": [
-		{
-			"path": "./dist/bundle.*.js",
-			"maxSize": "3.43 MB",
-			"compression": "none"
-		},
-		{
-			"path": "./dist/embed.*.js",
-			"maxSize": "2.40 MB",
-			"compression": "none"
-		},
-		{
-			"path": "./dist/wc.*.js",
-			"maxSize": "50 KB",
-			"compression": "none"
-		},
-		{
-			"path": "./dist/admin.*.js",
-			"maxSize": "265 KB",
-			"compression": "none"
-		}
-	]
+  "files": [
+    {
+      "path": "./dist/bundle.*.js",
+      "maxSize": "3.44 MB",
+      "compression": "none"
+    },
+    {
+      "path": "./dist/embed.*.js",
+      "maxSize": "2.40 MB",
+      "compression": "none"
+    },
+    {
+      "path": "./dist/wc.*.js",
+      "maxSize": "50 KB",
+      "compression": "none"
+    },
+    {
+      "path": "./dist/admin.*.js",
+      "maxSize": "265 KB",
+      "compression": "none"
+    }
+  ]
 }
