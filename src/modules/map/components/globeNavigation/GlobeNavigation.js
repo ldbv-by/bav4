@@ -15,14 +15,22 @@ const Update_Live_Rotation = 'update_live_rotation';
 const Update_Live_Skew = 'update_live_skew';
 const Update_View_Mode = 'update_view_mode';
 
+/**
+ * Normalizes a rotation angle to 1-360 degrees.
+ * @param {number} degrees rotation angle in degrees
+ * @returns {number} normalized angle
+ */
 export const normalizeRotationDegrees = (degrees) => Math.ceil(((degrees % 360) + 360) % 360) || 1;
 
 /**
- *
+ * Navigation controls for the 3D globe view.
  * @class
  * @author alsturm
  */
 export class GlobeNavigation extends MvuElement {
+	/**
+	 * Creates the globe navigation element.
+	 */
 	constructor() {
 		super({ liveRotation: 0, liveSkew: -Math.PI / 2, viewMode: null });
 
@@ -32,7 +40,12 @@ export class GlobeNavigation extends MvuElement {
 	}
 
 	/**
+	 * Applies an internal model update.
 	 * @override
+	 * @param {string} type update type
+	 * @param {number|object|string|null} data update data
+	 * @param {object} model current model
+	 * @returns {object|undefined} updated model
 	 */
 	update(type, data, model) {
 		switch (type) {
@@ -46,6 +59,7 @@ export class GlobeNavigation extends MvuElement {
 	}
 
 	/**
+	 * Observes view mode and live map position state.
 	 * @override
 	 */
 	onInitialize() {
@@ -54,15 +68,9 @@ export class GlobeNavigation extends MvuElement {
 			(viewMode) => this.signal(Update_View_Mode, viewMode),
 			true
 		);
-		/**
-		 * liveRotation value changes on a high frequency, therefore we throttle the view's update down to avoid a flickering icon
-		 */
+		// Throttle live rotation updates to avoid flickering the navigation icon.
 		const update = throttled(GlobeNavigation.THROTTLE_DELAY_MS, (liveRotation) => this.signal(Update_Live_Rotation, liveRotation));
-		/**
-		 * When a user rotates the map, the icon button will be hidden when the maps rotation angle is below a threshold and
-		 * it will be shown again above this value.
-		 * In order to avoid a flickering icon, we delay hiding the icon.
-		 */
+		// Cancel a pending hide delay when the live rotation exceeds the visibility threshold.
 		this.observe(
 			(store) => store.position.liveRotation,
 			(liveRotation) => {
@@ -84,7 +92,10 @@ export class GlobeNavigation extends MvuElement {
 	}
 
 	/**
+	 * Creates the globe navigation view.
 	 * @override
+	 * @param {object} model current model
+	 * @returns {import('lit-html').TemplateResult|import('lit-html').nothing}
 	 */
 	createView(model) {
 		const { liveRotation, liveSkew, viewMode } = model;
