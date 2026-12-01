@@ -1,0 +1,201 @@
+.test {
+	position: absolute;
+	top: 1.5em;
+	left: 1.5em;
+	width: 11.5em;
+	height: 11.5em;
+	padding: 0;
+	z-index: 1000;
+	border-radius: 50%;
+	background-color: var(--primary-bg-color);
+	box-shadow:
+		0 4px 8px 0 rgba(0, 0, 0, 0.2),
+		0 3px 10px 0 rgba(0, 0, 0, 0.19);
+}
+
+.rotation-icon {
+	position: relative;
+	height: 100%;
+	width: 100%;
+	display: block;
+	background: var(--text1);
+	mask: url('./assets/kompassrose.svg');
+	-webkit-mask-image: url('./assets/kompassrose.svg');
+	mask-size: cover;
+	-webkit-mask-size: cover;
+}
+
+.rotation-button:focus {
+	box-shadow: 0 0 0 0.2em var(--primary-color-lighter);
+}
+
+.rotation-button:active {
+	transform: scale(1.15);
+	border: none;
+}
+
+.container {
+	background: rgba(255, 255, 255, 0.2);
+	border-radius: 8em 2em 2em 2em;
+	position: fixed;
+	bottom: 6.4em;
+	right: 5em;
+	width: 15em;
+	height: 15em;
+	border: 1px solid var(--primary-color-lighter);
+	box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+	backdrop-filter: blur(5px);
+}
+
+.rotation-slider {
+	position: absolute;
+	bottom: 0.5em;
+	left: 0.5em;
+	right: 0.5em;
+	width: 13.5em !important;
+	transform: rotate(180deg);
+}
+.skew-slider {
+	position: absolute;
+	top: 0.5em;
+	bottom: 0.5em;
+	writing-mode: vertical-lr;
+	width: 1em;
+	height: 11em !important;
+	right: 1em;
+}
+.skew-container {
+	height: 100%;
+	width: 100%;
+	transform-style: preserve-3d;
+}
+#rotation-target {
+	transform-origin: bottom;
+	height: 100%;
+	perspective: 15em;
+}
+#skew-value {
+	position: absolute;
+	top: -1.5em;
+	width: 3.5em;
+	border-radius: 2em;
+	background: var(--primary-bg-color);
+	opacity: 1;
+	font-weight: bold;
+	left: 9em;
+	height: 3.5em;
+	text-align: center;
+}
+#rotation-value {
+	position: absolute;
+	bottom: 2em;
+	left: -1.5em;
+	border-radius: 2em;
+	right: 9em;
+	width: 3.5em;
+	background: var(--primary-bg-color);
+	opacity: 1;
+	font-weight: bold;
+	height: 3.5em;
+	text-align: center;
+}
+.reset-button {
+	background: var(--primary-bg-color);
+	height: 2.5em;
+	width: 2.5em;
+	display: inline-block;
+	position: absolute;
+	right: 16.2em;
+	bottom: 0.2em;
+	border-radius: 2em;
+	transform: scale(0.8);
+	padding: 0.2em;
+}
+
+#skew-slider::-webkit-slider-thumb {
+	cursor: ns-resize;
+}
+#skew-slider::-moz-range-thumb {
+	cursor: ns-resize;
+}
+.triangle-nord {
+	position: absolute;
+	top: -18px;
+	left: 50%;
+	width: 0;
+	height: 0;
+	border-bottom: 16px solid red;
+	border-top: 16px solid transparent;
+	border-left: 10px solid transparent;
+	border-right: 10px solid transparent;
+	margin-left: -8px;
+}
+.triangle-south {
+	position: absolute;
+	bottom: -18px;
+	left: 50%;
+	width: 0;
+	height: 0;
+	border-top: 16px solid blue;
+	border-bottom: 16px solid transparent;
+	border-left: 10px solid transparent;
+	border-right: 10px solid transparent;
+	margin-left: -8px;
+}
+
+.direction-buttons {
+	position: absolute;
+	top: -5em;
+	left: 0.5em;
+	display: flex;
+	flex-direction: row;
+	gap: 0.5em;
+}
+
+.hover-menu {
+	display: grid;
+	position: absolute;
+	top: 1em;
+	left: 1em;
+	flex-direction: row;
+	z-index: 999;
+	height: 12em;
+	width: 12em;
+	border-radius: 7em;
+	overflow: hidden;
+	grid-template-columns: 1fr 1fr 1fr;
+	grid-template-rows: 1fr 1fr 1fr;
+	gap: 0px 0px;
+	grid-template-areas:
+		'north north north'
+		'West Center East'
+		'South South South';
+}
+.skew-container:hover .hover-menu {
+	display: grid;
+	z-index: 99999;
+}
+.hover-menu button {
+	background: transparent;
+	border: none;
+}
+.hover-menu button:hover {
+	background: var(--primary-color-lighter);
+	opacity: 0.3;
+}
+
+.direction-button-north {
+	grid-area: north;
+}
+.direction-button-south {
+	grid-area: South;
+}
+.direction-button-east {
+	grid-area: East;
+}
+.direction-button-west {
+	grid-area: West;
+}
+.direction-button-center {
+	grid-area: Center;
+}

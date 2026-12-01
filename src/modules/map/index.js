@@ -4,6 +4,7 @@ import './components/zoomButtons';
 import './components/mapButtonsContainer';
 import './components/mapInteractionButtonContainer';
 import './components/geolocationButton';
+import './components/globeNavigation';
 import './components/layerSwipeSlider';
 import './components/contextMenu';
 import './components/attributionInfo';

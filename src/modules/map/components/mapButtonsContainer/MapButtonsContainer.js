@@ -69,6 +69,7 @@ export class MapButtonsContainer extends MvuElement {
 				<ba-extent-button></ba-extent-button>
 				<ba-three-dimension-button></ba-three-dimension-button>
 				<ba-fullscreen-button></ba-fullscreen-button>
+				<ba-globe-navigation></ba-globe-navigation>
 			</div>
 		`;
 	}
