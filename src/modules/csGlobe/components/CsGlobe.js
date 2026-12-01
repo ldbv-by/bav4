@@ -10,15 +10,15 @@ import { setBeingDragged } from '@src/store/pointer/pointer.action';
 import { changeLiveZoomCenterRotationPitchAndRoll, changeZoomCenterRotationPitchRoll } from '@src/store/position/position.action';
 import {
 	BoundingSphere,
-	Cartesian2,
 	Cartesian3,
 	Cartographic,
 	Math as CesiumMath,
 	Clock,
 	ClockViewModel,
 	Color,
-	HeightReference,
+	IntersectionTests,
 	JulianDate,
+	Ray,
 	Rectangle,
 	Viewer
 } from 'cesium';
@@ -305,9 +305,8 @@ export class CsGlobe extends MvuElement {
 			const convertedExtent = this._coordinateService.toLonLatExtent(extent);
 			const maxZoom = payload.options.maxZoom ? payload.options.maxZoom : this._mapService.getMaxZoomLevel();
 			const rectangle = Rectangle.fromDegrees(convertedExtent[0], convertedExtent[1], convertedExtent[2], convertedExtent[3]);
-
 			const cartesianPosition = this._viewer.camera.getRectangleCameraCoordinates(rectangle);
-			const cartesianZoomLevel = Math.round(this._cartesianToZoomLevel(cartesianPosition));
+			const cartesianZoomLevel = Math.floor(this._cartesianToZoomLevel(cartesianPosition));
 			const cartographicPosition = Cartographic.fromCartesian(cartesianPosition);
 			const fromLonLatCenter = this._coordinateService.fromLonLat([
 				CesiumMath.toDegrees(cartographicPosition.longitude),
@@ -336,31 +335,14 @@ export class CsGlobe extends MvuElement {
 			this._viewer.camera.setView({
 				destination: destination,
 				orientation: {
-					heading: this._viewer.camera.heading,
+					heading: 0,
 					pitch: -CesiumMath.PI_OVER_TWO,
 					roll: 0
-				},
-				duration: 0
+				}
 			});
 
 			// Adjust camera position by padding
 			this._moveCameraByPixels(deltaPaddingX, deltaPaddingY);
-			this._viewer.entities.add({
-				name: 'Start',
-				position: destination,
-				point: {
-					pixelSize: 30,
-					color: Color.RED,
-					outlineColor: Color.WHITE,
-					outlineWidth: 2,
-					heightReference: HeightReference.CLAMP_TO_GROUND // stick to terrain
-				},
-				label: {
-					text: 'My point',
-					font: '14px sans-serif',
-					pixelOffset: new Cartesian2(0, -20)
-				}
-			});
 			this._syncStore();
 		}
 	}
@@ -377,23 +359,24 @@ export class CsGlobe extends MvuElement {
 	_getFirstImageryLayerByZIndex(zIndex) {
 		let cachedId = null;
 		let currentZIndex = 0;
+		let resultLayer = null;
 
 		for (let i = 0; i < this._viewer.imageryLayers.length; i++) {
-			const imageryLayer = this._viewer.imageryLayers.get(i);
-			const currentId = imageryLayer.id;
+			resultLayer = this._viewer.imageryLayers.get(i);
+			const currentId = resultLayer.id;
 
 			if (cachedId !== null && cachedId !== currentId) {
 				currentZIndex++;
 			}
 
 			if (zIndex === currentZIndex) {
-				return imageryLayer;
+				break;
 			}
 
 			cachedId = currentId;
 		}
 
-		return -1;
+		return resultLayer;
 	}
 
 	_getImageryLayersByLayerId(layerId) {
@@ -475,29 +458,16 @@ export class CsGlobe extends MvuElement {
 		return Cartesian3.fromDegrees(projectedCenter[0], projectedCenter[1], spatialHeight);
 	}
 
-	_calculateCartesianToZoomHeight(cartesian, zoom) {
-		const cartographic = Cartographic.fromCartesian(cartesian);
-		const lon = CesiumMath.toDegrees(cartographic.longitude);
-		const lat = CesiumMath.toDegrees(cartographic.latitude);
-		const resolution = this._mapService.calcResolution(zoom, this._coordinateService.fromLonLat([lon, lat]));
-
-		return Cartesian3.fromDegrees(lon, lat, calculateSpatialHeight(resolution, this._viewer.canvas.clientWidth));
-	}
-
 	_moveCameraByPixels(x = 0, y = 0) {
-		const viewer = this._viewer;
-		const scene = viewer.scene;
-		const camera = viewer.camera;
-		const canvas = scene.canvas;
-
-		const center = new Cartesian2(canvas.clientWidth * 0.5, canvas.clientHeight * 0.5);
-		const target = scene.globe.pick(camera.getPickRay(center), scene);
-
-		if (target) {
-			const metersPerPixel = camera.getPixelSize(new BoundingSphere(target, 0), scene.drawingBufferWidth, scene.drawingBufferHeight);
-			camera.moveRight(x * metersPerPixel);
-			camera.moveDown(y * metersPerPixel);
-		}
+		const scene = this._viewer.scene;
+		const camera = this._viewer.camera;
+		const direction = Cartesian3.normalize(Cartesian3.negate(camera.position, new Cartesian3()), new Cartesian3());
+		const ray = new Ray(camera.position, direction);
+		const intersection = IntersectionTests.rayEllipsoid(ray, scene.globe.ellipsoid);
+		const target = Ray.getPoint(ray, intersection.start, new Cartesian3());
+		const metersPerPixel = camera.getPixelSize(new BoundingSphere(target, 0), scene.drawingBufferWidth, scene.drawingBufferHeight);
+		camera.moveRight(x * metersPerPixel);
+		camera.moveBackward(y * metersPerPixel);
 	}
 
 	/**

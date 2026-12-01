@@ -11,7 +11,7 @@ import { TestUtils } from '@test/test-utils';
 import { createFakeImageryLayer, createMockedViewerConfiguration } from '@test/webgl-stub-utils.js';
 import { Cartesian3, Math as CesiumMath } from 'cesium';
 import { fromLonLat, toLonLat } from 'ol/proj';
-import { expect } from 'vitest';
+import { describe, expect } from 'vitest';
 
 window.customElements.define(CsGlobe.tag, CsGlobe);
 
@@ -109,7 +109,7 @@ describe('CsGlobe', () => {
 
 	describe('class', () => {
 		it('exposes static constants', async () => {
-			expect(CsGlobe.DEFAULT_PADDING_DEGREE).toEqual([0.005, 0.005, 0.005, 0.005]);
+			expect(CsGlobe.DEFAULT_PADDING_PX).toEqual([10, 10, 10, 10]);
 		});
 	});
 
