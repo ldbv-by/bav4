@@ -33,7 +33,7 @@ export class ViewService {
 			const supportedTypes = [GeoResourceTypes.XYZ, GeoResourceTypes.WMS, GeoResourceTypes.VECTOR];
 
 			if (geoResource.getType() === GeoResourceTypes.AGGREGATE) {
-				return geoResource.geoResourceIds.map((grId) => this.isGeoResourceAvailable(grId)).every((val) => val === true);
+				return geoResource.geoResourceIds.every((grId) => this.isGeoResourceAvailable(grId));
 			}
 
 			return supportedTypes.includes(geoResource.getType());
