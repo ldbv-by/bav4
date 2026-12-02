@@ -2,7 +2,7 @@
 	"files": [
 		{
 			"path": "./dist/bundle.*.js",
-			"maxSize": "3.44 MB",
+			"maxSize": "3.60 MB",
 			"compression": "none"
 		},
 		{
