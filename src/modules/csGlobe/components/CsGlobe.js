@@ -298,11 +298,6 @@ export class CsGlobe extends MvuElement {
 		});
 	}
 
-	/*
-	 * Note: maxZoom and useVisibleViewport like in OlMap is not supported at the moment
-	 * since there is no immediate use case for it and has to be planned out how it will
-	 * be implemented in future versions of the CsGlobe component.
-	 */
 	_fitToExtent(payload) {
 		const extent = payload.extent;
 		const isEmpty = (extent) => {
