@@ -327,15 +327,7 @@ export class CsGlobe extends MvuElement {
 		if (extent && !isEmpty(extent)) {
 			const destination = calculateFitPosition(extent);
 			const canvas = this._viewer.scene.canvas;
-			const viewportPadding = this._mapService.getVisibleViewport(canvas);
-			const padding = payload.options.useVisibleViewport
-				? [
-						viewportPadding.top + CsGlobe.DEFAULT_PADDING_PX[0],
-						viewportPadding.right + CsGlobe.DEFAULT_PADDING_PX[1],
-						viewportPadding.bottom + CsGlobe.DEFAULT_PADDING_PX[2],
-						viewportPadding.left + CsGlobe.DEFAULT_PADDING_PX[3]
-					]
-				: CsGlobe.DEFAULT_PADDING_PX;
+			const padding = this._getViewportPadding(canvas, payload.options.useVisibleViewport);
 			const deltaPaddingX = 0.5 * (padding[1] - padding[3]);
 			const deltaPaddingY = 0.5 * (padding[0] - padding[2]);
 
@@ -353,6 +345,20 @@ export class CsGlobe extends MvuElement {
 			this._moveCameraByPixels(deltaPaddingX, deltaPaddingY);
 			this._syncStore();
 		}
+	}
+
+	_getViewportPadding(targetElement, useVisibleViewport) {
+		if (useVisibleViewport) {
+			const viewportPadding = this._mapService.getVisibleViewport(targetElement);
+			return [
+				viewportPadding.top + CsGlobe.DEFAULT_PADDING_PX[0],
+				viewportPadding.right + CsGlobe.DEFAULT_PADDING_PX[1],
+				viewportPadding.bottom + CsGlobe.DEFAULT_PADDING_PX[2],
+				viewportPadding.left + CsGlobe.DEFAULT_PADDING_PX[3]
+			];
+		}
+
+		return CsGlobe.DEFAULT_PADDING_PX;
 	}
 
 	_getIdsFromImageryLayerCollection(imageryLayerCollection) {
@@ -466,6 +472,12 @@ export class CsGlobe extends MvuElement {
 		return Cartesian3.fromDegrees(projectedCenter[0], projectedCenter[1], spatialHeight);
 	}
 
+	/**
+	 * Moves the camera by a provided pixel offset. The camera has to be positioned correctly beforehand with setView.
+	 * @param {number} x the x-offset in pixel
+	 * @param {number} y the y-offset in pixel
+	 *
+	 */
 	_moveCameraByPixels(x = 0, y = 0) {
 		const scene = this._viewer.scene;
 		const camera = this._viewer.camera;

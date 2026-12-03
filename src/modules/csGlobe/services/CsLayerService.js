@@ -72,11 +72,11 @@ export class CsLayerService {
 				const wmsImageryProvider = this._createWebMapServiceImageryProvider({
 					url: geoResource.url,
 					layers: geoResource.layers,
+					tileWidth: Default_WMS_TileWidth,
+					tileHeight: Default_WMS_TileHeight,
 					parameters: {
 						format: geoResource.format,
 						version: Default_WMS_Version,
-						tileWidth: Default_WMS_TileWidth,
-						tileHeight: Default_WMS_TileHeight,
 						transparent: true, // enforces to treat alpha channel of non-opaque wms as transparent
 						...geoResource.extraParams
 					}

@@ -273,7 +273,7 @@ describe('CsGlobe', () => {
 			const extent = [38, 57, 39, 58];
 			const fitSpy = vi.spyOn(element, '_fitToExtent');
 			const syncSpy = vi.spyOn(element, '_syncStore');
-			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'flyTo');
+			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'setView');
 
 			fitMap(extent, { useVisibleViewport: false });
 
@@ -290,15 +290,49 @@ describe('CsGlobe', () => {
 			const extent = [10, 80, 10, 80];
 			const fitSpy = vi.spyOn(element, '_fitToExtent');
 			const syncSpy = vi.spyOn(element, '_syncStore');
-			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'flyTo');
+			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'setView');
 			const calcPosSpy = vi.spyOn(element, '_calculate3DDestination');
+			const paddingSpy = vi.spyOn(element, '_getViewportPadding');
+			vi.spyOn(mapServiceStub, 'getVisibleViewport').mockReturnValue({ top: 10, right: 20, bottom: 30, left: 40 });
 			vi.spyOn(element, '_cartesianToZoomLevel').mockReturnValue(10);
 
-			fitMap(extent, { maxZoom: 8, useVisibleViewport: false });
+			fitMap(extent, { maxZoom: 8 });
 
 			expect(store.getState().position.fitRequest).not.toBeNull();
-			expect(fitSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ extent: extent, options: { maxZoom: 8, useVisibleViewport: false } }));
+			expect(fitSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ extent: extent, options: { maxZoom: 8, useVisibleViewport: true } }));
+			expect(paddingSpy).toHaveBeenCalledExactlyOnceWith(expect.anything(), true);
+			expect(paddingSpy).toHaveReturnedWith([
+				CsGlobe.DEFAULT_PADDING_PX[0] + 10,
+				CsGlobe.DEFAULT_PADDING_PX[1] + 20,
+				CsGlobe.DEFAULT_PADDING_PX[2] + 30,
+				CsGlobe.DEFAULT_PADDING_PX[3] + 40
+			]);
 			expect(calcPosSpy).toHaveBeenCalledWith(expect.anything(), 8);
+
+			await TestUtils.timeout();
+
+			expect(syncSpy).toHaveBeenCalled();
+			expect(viewerCamSpy).toHaveBeenCalled();
+		});
+
+		it('fits to an extent with custom useVisibleViewport option', async () => {
+			const element = await setup();
+			const extent = [10, 80, 10, 80];
+			const fitSpy = vi.spyOn(element, '_fitToExtent');
+			const syncSpy = vi.spyOn(element, '_syncStore');
+			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'setView');
+			const calcPosSpy = vi.spyOn(element, '_calculate3DDestination');
+			const paddingSpy = vi.spyOn(element, '_getViewportPadding');
+			vi.spyOn(mapServiceStub, 'getVisibleViewport').mockReturnValue({ top: 10, right: 20, bottom: 30, left: 40 });
+			vi.spyOn(element, '_cartesianToZoomLevel').mockReturnValue(10);
+
+			fitMap(extent, { useVisibleViewport: false });
+
+			expect(store.getState().position.fitRequest).not.toBeNull();
+			expect(fitSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ extent: extent, options: { useVisibleViewport: false } }));
+			expect(paddingSpy).toHaveBeenCalledExactlyOnceWith(expect.anything(), false);
+			expect(paddingSpy).toHaveReturnedWith(CsGlobe.DEFAULT_PADDING_PX);
+			expect(calcPosSpy).toHaveBeenCalledWith(expect.anything(), 10);
 
 			await TestUtils.timeout();
 
@@ -311,7 +345,7 @@ describe('CsGlobe', () => {
 			const extent = [50, 50, 40, 70]; // Empty extent since [2] < [0]
 			const fitSpy = vi.spyOn(element, '_fitToExtent');
 			const syncSpy = vi.spyOn(element, '_syncStore');
-			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'flyTo');
+			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'setView');
 			fitMap(extent, { useVisibleViewport: false });
 
 			expect(store.getState().position.fitRequest).not.toBeNull();
@@ -326,7 +360,7 @@ describe('CsGlobe', () => {
 			const extent = [50, 50, 70, 40]; // Empty extent since [3] < [1]
 			const fitSpy = vi.spyOn(element, '_fitToExtent');
 			const syncSpy = vi.spyOn(element, '_syncStore');
-			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'flyTo');
+			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'setView');
 			fitMap(extent, { useVisibleViewport: false });
 
 			expect(store.getState().position.fitRequest).not.toBeNull();
@@ -341,7 +375,7 @@ describe('CsGlobe', () => {
 			const extent = null;
 			const fitSpy = vi.spyOn(element, '_fitToExtent');
 			const syncSpy = vi.spyOn(element, '_syncStore');
-			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'flyTo');
+			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'setView');
 			fitMap(extent, { useVisibleViewport: false });
 
 			expect(store.getState().position.fitRequest).not.toBeNull();

@@ -66,12 +66,12 @@ describe('CsLayerService', () => {
 			expect(createWebMapServiceProviderSpy).toHaveBeenCalledExactlyOnceWith({
 				url: wmsGeoResource.url,
 				layers: wmsGeoResource.layers,
+				tileWidth: 512,
+				tileHeight: 512,
 				parameters: {
 					format: wmsGeoResource.format,
 					version: '1.1.1',
 					transparent: true,
-					tileWidth: 512,
-					tileHeight: 512,
 					...wmsGeoResource.extraParams
 				}
 			});
