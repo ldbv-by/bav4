@@ -51,7 +51,9 @@ describe('CsGlobe', () => {
 			return initialResolution;
 		},
 		getScaleLineContainer() {},
-		getVisibleViewport() {}
+		getVisibleViewport() {
+			return { top: 0, right: 0, bottom: 0, left: 0 };
+		}
 	};
 
 	const csLayerServiceStub = {
@@ -275,7 +277,7 @@ describe('CsGlobe', () => {
 			const syncSpy = vi.spyOn(element, '_syncStore');
 			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'setView');
 
-			fitMap(extent, { useVisibleViewport: false });
+			fitMap(extent);
 
 			expect(store.getState().position.fitRequest).not.toBeNull();
 			expect(fitSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ extent: extent }));
@@ -346,7 +348,7 @@ describe('CsGlobe', () => {
 			const fitSpy = vi.spyOn(element, '_fitToExtent');
 			const syncSpy = vi.spyOn(element, '_syncStore');
 			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'setView');
-			fitMap(extent, { useVisibleViewport: false });
+			fitMap(extent);
 
 			expect(store.getState().position.fitRequest).not.toBeNull();
 			expect(fitSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ extent: extent }));
@@ -361,7 +363,7 @@ describe('CsGlobe', () => {
 			const fitSpy = vi.spyOn(element, '_fitToExtent');
 			const syncSpy = vi.spyOn(element, '_syncStore');
 			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'setView');
-			fitMap(extent, { useVisibleViewport: false });
+			fitMap(extent);
 
 			expect(store.getState().position.fitRequest).not.toBeNull();
 			expect(fitSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ extent: extent }));
@@ -376,7 +378,7 @@ describe('CsGlobe', () => {
 			const fitSpy = vi.spyOn(element, '_fitToExtent');
 			const syncSpy = vi.spyOn(element, '_syncStore');
 			const viewerCamSpy = vi.spyOn(element._viewer.camera, 'setView');
-			fitMap(extent, { useVisibleViewport: false });
+			fitMap(extent);
 
 			expect(store.getState().position.fitRequest).not.toBeNull();
 			expect(fitSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ extent: extent }));
