@@ -234,25 +234,48 @@ export const geojsonStyleFunction = (feature) => {
 
 	const featureStyleProperties = feature ? getSimpleStylePropertiesFrom(feature) : {};
 	const geoJsonStyleProperties = { ...defaultStyleProperties, ...featureStyleProperties };
-
 	return [
 		new Style({
 			image: new CircleStyle({
 				fill: new Fill({
-					color: hexToRgb(geoJsonStyleProperties['marker-color']).concat([1])
+					color: hexToRgb(rgbaStringToHex(geoJsonStyleProperties['marker-color'])).concat([1])
 				}),
 				radius: markerSizeToRadius(geoJsonStyleProperties['marker-size'])
 			}),
 			stroke: new Stroke({
-				color: hexToRgb(geoJsonStyleProperties['stroke']).concat([geoJsonStyleProperties['stroke-opacity']]),
+				color: hexToRgb(rgbaStringToHex(geoJsonStyleProperties['stroke'])).concat([geoJsonStyleProperties['stroke-opacity']]),
 				width: geoJsonStyleProperties['stroke-width']
 			}),
 			fill: new Fill({
-				color: hexToRgb(geoJsonStyleProperties['fill']).concat([geoJsonStyleProperties['fill-opacity']])
+				color: hexToRgb(rgbaStringToHex(geoJsonStyleProperties['fill'])).concat([geoJsonStyleProperties['fill-opacity']])
 			})
 		})
 	];
 };
+
+const rgbaStringToHex=(rgbaCandidate)=> {
+  const match = rgbaCandidate.match(
+    /^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(0?\.\d+|1(?:\.0+)?)\s*\)$/i
+  );
+
+  if (!match) {
+	// do nothing
+    return rgbaCandidate;
+  }
+
+  const [, r, g, b, a] = match;
+  const channels = [Number(r), Number(g), Number(b)];
+
+  if (channels.some(value => value > 255)) {
+    // do nothing;
+	return rgbaCandidate
+  }
+
+  const hex = value => value.toString(16).padStart(2, "0").toUpperCase();
+  
+const hexResult =`#${channels.map(hex).join("")}` ;
+  return hexResult;
+}
 
 /**
  * Returns a `ol.StyleFunction` that displays point geometries as cluster
