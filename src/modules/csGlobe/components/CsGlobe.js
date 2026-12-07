@@ -13,6 +13,7 @@ import {
 	Cartesian3,
 	Cartographic,
 	Math as CesiumMath,
+	CesiumTerrainProvider,
 	Clock,
 	ClockViewModel,
 	Color,
@@ -77,13 +78,15 @@ export class CsGlobe extends MvuElement {
 			layers: []
 		});
 		const {
+			ConfigService: configService,
 			MapService: mapService,
 			CoordinateService: coordinateService,
 			GeoResourceService: geoResourceService,
 			CsLayerService: layerService,
 			TranslationService: translationService
-		} = $injector.inject('MapService', 'CoordinateService', 'CsLayerService', 'GeoResourceService', 'TranslationService');
+		} = $injector.inject('ConfigService', 'MapService', 'CoordinateService', 'CsLayerService', 'GeoResourceService', 'TranslationService');
 
+		this._configService = configService;
 		this._mapService = mapService;
 		this._coordinateService = coordinateService;
 		this._layerService = layerService;
@@ -158,10 +161,19 @@ export class CsGlobe extends MvuElement {
 	 */
 	onAfterRender(firstTime) {
 		if (firstTime) {
+			const terrainUrl = this._configService.getValue('CS_TERRAIN_URL');
 			// @ts-ignore
 			const viewerContainer = this.shadowRoot.getElementById('cs-globe');
 			// @ts-ignore
 			this._viewer = new Viewer(viewerContainer, this.#viewerConfiguration);
+
+			CesiumTerrainProvider.fromUrl(terrainUrl, {
+				requestWaterMask: false,
+				requestVertexNormals: true
+			}).then((terrainProvider) => {
+				this._viewer.terrainProvider = terrainProvider;
+			});
+
 			const scene = this._viewer.scene;
 			scene.globe.maximumScreenSpaceError = Screen_Space_Error_Maximum;
 			scene.backgroundColor = Color.TRANSPARENT;
