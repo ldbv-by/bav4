@@ -184,7 +184,6 @@ export class CsGlobe extends MvuElement {
 			sscController.maximumZoomDistance = Zoom_Distance_Maximum;
 			sscController.enableZoom = true;
 
-			console.log(terrainUrl);
 			const camera = this._viewer.camera;
 			camera.percentageChanged = Min_Camera_Changed_Percentage;
 

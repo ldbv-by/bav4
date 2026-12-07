@@ -9,7 +9,7 @@ import { fit as fitMap } from '@src/store/position/position.action';
 import { positionReducer } from '@src/store/position/position.reducer';
 import { TestUtils } from '@test/test-utils';
 import { createFakeImageryLayer, createMockedViewerConfiguration } from '@test/webgl-stub-utils.js';
-import { Cartesian3, Math as CesiumMath, CesiumTerrainProvider, TerrainProvider } from 'cesium';
+import { Cartesian3, Math as CesiumMath, CesiumTerrainProvider } from 'cesium';
 import { fromLonLat, toLonLat } from 'ol/proj';
 import { beforeEach, describe, expect } from 'vitest';
 
@@ -118,7 +118,7 @@ describe('CsGlobe', () => {
 	};
 
 	beforeEach(() => {
-		csTerrainProviderFromUrlSpy = vi.spyOn(CesiumTerrainProvider, "fromUrl").mockResolvedValue(null);
+		csTerrainProviderFromUrlSpy = vi.spyOn(CesiumTerrainProvider, 'fromUrl').mockResolvedValue(null);
 	});
 
 	describe('class', () => {
@@ -399,13 +399,13 @@ describe('CsGlobe', () => {
 			expect(viewerCamSpy).not.toHaveBeenCalled();
 		});
 
-		it('creates a terrain provider', async() => {
+		it('creates a terrain provider', async () => {
 			csTerrainProviderFromUrlSpy.mockResolvedValue({});
-			const getValueSpy = vi.spyOn(configServiceStub, "getValue");			
+			const getValueSpy = vi.spyOn(configServiceStub, 'getValue');
 			const element = await setup();
 			const viewer = element._viewer;
 
-			expect(getValueSpy).toHaveBeenCalledExactlyOnceWith("CS_TERRAIN_URL");
+			expect(getValueSpy).toHaveBeenCalledExactlyOnceWith('CS_TERRAIN_URL');
 			expect(viewer.terrainProvider).not.toBeNull();
 		});
 	});
