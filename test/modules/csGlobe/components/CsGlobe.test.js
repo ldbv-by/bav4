@@ -9,9 +9,9 @@ import { fit as fitMap } from '@src/store/position/position.action';
 import { positionReducer } from '@src/store/position/position.reducer';
 import { TestUtils } from '@test/test-utils';
 import { createFakeImageryLayer, createMockedViewerConfiguration } from '@test/webgl-stub-utils.js';
-import { Cartesian3, Math as CesiumMath } from 'cesium';
+import { Cartesian3, Math as CesiumMath, CesiumTerrainProvider, TerrainProvider } from 'cesium';
 import { fromLonLat, toLonLat } from 'ol/proj';
-import { describe, expect } from 'vitest';
+import { beforeEach, describe, expect } from 'vitest';
 
 window.customElements.define(CsGlobe.tag, CsGlobe);
 
@@ -32,6 +32,12 @@ describe('CsGlobe', () => {
 		}
 
 		return rotation;
+	};
+
+	const configServiceStub = {
+		getValue(key) {
+			return key;
+		}
 	};
 
 	const mapServiceStub = {
@@ -74,6 +80,7 @@ describe('CsGlobe', () => {
 		}
 	};
 
+	let csTerrainProviderFromUrlSpy;
 	let store;
 
 	const setup = (state) => {
@@ -102,12 +109,17 @@ describe('CsGlobe', () => {
 			.registerSingleton('GeoResourceService', geoResourceServiceStub)
 			.registerSingleton('CoordinateService', coordinateServiceStub)
 			.registerSingleton('CsLayerService', csLayerServiceStub)
-			.registerSingleton('TranslationService', { translate: (key) => key });
+			.registerSingleton('TranslationService', { translate: (key) => key })
+			.registerSingleton('ConfigService', configServiceStub);
 
 		return TestUtils.render(CsGlobe.tag, {
 			_viewerConfiguration: createMockedViewerConfiguration()
 		});
 	};
+
+	beforeEach(() => {
+		csTerrainProviderFromUrlSpy = vi.spyOn(CesiumTerrainProvider, "fromUrl").mockResolvedValue(null);
+	});
 
 	describe('class', () => {
 		it('exposes static constants', async () => {
@@ -385,6 +397,16 @@ describe('CsGlobe', () => {
 			await TestUtils.timeout();
 			expect(syncSpy).not.toHaveBeenCalled();
 			expect(viewerCamSpy).not.toHaveBeenCalled();
+		});
+
+		it('creates a terrain provider', async() => {
+			csTerrainProviderFromUrlSpy.mockResolvedValue({});
+			const getValueSpy = vi.spyOn(configServiceStub, "getValue");			
+			const element = await setup();
+			const viewer = element._viewer;
+
+			expect(getValueSpy).toHaveBeenCalledExactlyOnceWith("CS_TERRAIN_URL");
+			expect(viewer.terrainProvider).not.toBeNull();
 		});
 	});
 
