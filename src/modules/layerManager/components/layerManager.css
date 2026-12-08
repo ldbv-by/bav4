@@ -84,7 +84,7 @@ div.over {
 	transform: scale(0.8);
 }
 .layermanager__actions #button_expand_or_collapse::part(icon) {
-	transform: scale(0.9);
+	transform: scale(1.1);
 }
 
 .layermanager__actions #button_legend_panel::part(icon) {
