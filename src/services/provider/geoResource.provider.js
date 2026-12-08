@@ -47,7 +47,7 @@ export const _definitionToGeoResource = (definition) => {
 						.setCrs(def.crs)
 						.setLimit(def.limit)
 						.setFilter(def.filter)
-						.setApiLevel(def.apiLevel)
+						.setApiLevel(def.apiLevel ?? 3)
 						.setClusterParams(def.clusterParams)
 						.setStyle(def.baseColor ? { baseColor: def.baseColor } : null)
 				);
