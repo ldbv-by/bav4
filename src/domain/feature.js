@@ -122,4 +122,32 @@ export class BaFeature {
 	get geometry() {
 		return this.#geometry;
 	}
+
+	toJSON() {
+		return {
+			id: this.#id,
+			geometry: this.#geometry.toJSON(),
+			styleHint: this.#styleHint,
+			style: this.#style,
+			properties: this.getProperties()
+		};
+	}
+
+	static fromJSON(json) {
+		const value = isString(json) ? JSON.parse(json) : json;
+		const geometry = value.geometry ?? value._geometry;
+		const feature = new BaFeature(BaGeometry.fromJSON(geometry), value.id ?? value._id);
+		const styleHint = value.styleHint ?? value._styleHint;
+		const style = value.style ?? value._style;
+
+		if (styleHint !== undefined) {
+			feature.setStyleHint(styleHint);
+		}
+		if (style !== undefined) {
+			feature.setStyle(style);
+		}
+		Object.entries(value.properties ?? value._properties ?? {}).forEach(([key, propertyValue]) => feature.set(key, propertyValue));
+
+		return feature;
+	}
 }
