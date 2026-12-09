@@ -7,13 +7,20 @@ import { FEATURE_COLLECTION_LAYER_ID, FeatureCollectionPlugin } from '@src/plugi
 import { getAttributionForLocallyImportedOrCreatedGeoResource } from '@src/services/provider/attribution.provider.js';
 import { addFeatures, clearFeatures } from '@src/store/featureCollection/featureCollection.action.js';
 import { featureCollectionReducer } from '@src/store/featureCollection/featureCollection.reducer.js';
-import { removeLayer } from '@src/store/layers/layers.action.js';
+import { modifyLayer, removeLayer, setReady } from '@src/store/layers/layers.action.js';
 import { createDefaultLayer, layersReducer } from '@src/store/layers/layers.reducer.js';
 import { TestUtils } from '@test/test-utils.js';
+import { vi } from 'vitest';
 
 describe('FeatureCollectionPlugin', () => {
 	const geoResourceService = {
 		addOrReplace: () => {}
+	};
+
+	const storageService = {
+		saveFeatureCollection: () => {},
+		loadFeatureCollection: () => {},
+		clearFeatureCollection: () => {}
 	};
 
 	const setup = (state) => {
@@ -21,12 +28,105 @@ describe('FeatureCollectionPlugin', () => {
 			featureCollection: featureCollectionReducer,
 			layers: layersReducer
 		});
-		$injector.registerSingleton('GeoResourceService', geoResourceService).registerSingleton('TranslationService', { translate: (key) => key });
+		$injector
+			.registerSingleton('GeoResourceService', geoResourceService)
+			.registerSingleton('StorageService', storageService)
+			.registerSingleton('TranslationService', { translate: (key) => key });
 		return store;
 	};
 
-	describe('when featureCollection `entries` property changes', () => {
-		it('removes an existing feature-collection layer', async () => {
+	describe('_getCurrentLayerProps', () => {
+		it('returns properties from the active feature collection layer', () => {
+			setup({});
+			const instanceUnderTest = new FeatureCollectionPlugin();
+			const store = {
+				getState: () => ({
+					layers: {
+						active: [{ id: FEATURE_COLLECTION_LAYER_ID, visible: false, opacity: 0 }]
+					}
+				})
+			};
+
+			expect(instanceUnderTest._getCurrentLayerProps(store)).toEqual({ visible: false, opacity: 0 });
+		});
+
+		it('falls back to stored feature collection properties when the layer is not active', () => {
+			setup({});
+			const instanceUnderTest = new FeatureCollectionPlugin();
+			const store = {
+				getState: () => ({
+					layers: {
+						active: [{ id: 'another-layer', visible: true, opacity: 1 }]
+					}
+				})
+			};
+			const loadFeatureCollectionSpy = vi.spyOn(storageService, 'loadFeatureCollection').mockReturnValue({ visible: false, opacity: 0.4 });
+
+			expect(instanceUnderTest._getCurrentLayerProps(store)).toEqual({ visible: false, opacity: 0.4 });
+
+			loadFeatureCollectionSpy.mockRestore();
+		});
+
+		it('defaults missing properties when only persisted settings are available', () => {
+			setup({});
+			const instanceUnderTest = new FeatureCollectionPlugin();
+			const store = { getState: () => ({ layers: { active: [] } }) };
+			const loadFeatureCollectionSpy = vi.spyOn(storageService, 'loadFeatureCollection').mockReturnValue({ visible: false });
+
+			expect(instanceUnderTest._getCurrentLayerProps(store)).toEqual({ visible: false, opacity: 1 });
+
+			loadFeatureCollectionSpy.mockRestore();
+		});
+
+		it('uses default properties when neither an active layer nor stored collection exists', () => {
+			setup({});
+			const instanceUnderTest = new FeatureCollectionPlugin();
+			const store = { getState: () => ({ layers: { active: [] } }) };
+			const loadFeatureCollectionSpy = vi.spyOn(storageService, 'loadFeatureCollection').mockReturnValue(null);
+
+			expect(instanceUnderTest._getCurrentLayerProps(store)).toEqual({ visible: true, opacity: 1 });
+
+			loadFeatureCollectionSpy.mockRestore();
+		});
+	});
+
+	describe('when StorageService initially returns a stored feature-collection', () => {
+		it('adds the collection to the featureCollection s-o-s', async () => {
+			const store = setup({});
+			const instanceUnderTest = new FeatureCollectionPlugin();
+			const feature0 = new BaFeature(new BaGeometry('data0', SourceType.forGpx()), 'id1');
+			const feature1 = new BaFeature(new BaGeometry('data1', SourceType.forGpx()), 'id2');
+			vi.spyOn(storageService, 'loadFeatureCollection').mockReturnValue({
+				visible: false,
+				opacity: 0.5,
+				features: [feature0, feature1]
+			});
+			const geoResourceServiceAddOrReplaceSpy = vi.spyOn(geoResourceService, 'addOrReplace').mockImplementation(() => {});
+			await instanceUnderTest.register(store);
+
+			expect(store.getState().featureCollection.entries).toHaveLength(0);
+
+			setReady();
+
+			expect(store.getState().featureCollection.entries).toHaveLength(2);
+			expect(store.getState().layers.active).toHaveLength(1);
+			expect(store.getState().layers.active[0].id).toBe(FEATURE_COLLECTION_LAYER_ID);
+			expect(store.getState().layers.active[0].visible).toBe(false);
+			expect(store.getState().layers.active[0].opacity).toBe(0.5);
+			expect(store.getState().layers.active[0].constraints.cloneable).toBe(false);
+			expect(store.getState().layers.active[0].props.featureCount).toBe(2);
+			expect(geoResourceServiceAddOrReplaceSpy).toHaveBeenCalledWith(
+				new VectorGeoResource(FEATURE_COLLECTION_GEORESOURCE_ID, `global_featureCollection_layer_label`)
+					.setFeatures([feature0, feature1])
+					.markAsLocalData(true)
+					.setHidden(true)
+					.setAttributionProvider(getAttributionForLocallyImportedOrCreatedGeoResource)
+			);
+		});
+	});
+
+	describe('when layer properties of a feature-collection layer changes', () => {
+		it('calls the StorageService and updates the stored feature-collection', async () => {
 			const store = setup({
 				layers: {
 					active: [createDefaultLayer(FEATURE_COLLECTION_LAYER_ID)]
@@ -36,6 +136,63 @@ describe('FeatureCollectionPlugin', () => {
 				}
 			});
 			const instanceUnderTest = new FeatureCollectionPlugin();
+			const feature0 = new BaFeature(new BaGeometry('data0', SourceType.forGpx()), 'id1');
+			const feature1 = new BaFeature(new BaGeometry('data1', SourceType.forGpx()), 'id2');
+			vi.spyOn(storageService, 'loadFeatureCollection').mockReturnValue({
+				visible: false,
+				opacity: 0.5,
+				features: [feature0, feature1]
+			});
+			const storageServiceSpy = vi.spyOn(storageService, 'saveFeatureCollection');
+			await instanceUnderTest.register(store);
+
+			modifyLayer(FEATURE_COLLECTION_LAYER_ID, { visible: true, opacity: 0.2 });
+
+			expect(storageServiceSpy).toHaveBeenCalledExactlyOnceWith(
+				expect.objectContaining({ visible: true, opacity: 0.2, features: expect.any(Array) })
+			);
+		});
+	});
+
+	describe('when layer properties of any other layer changes', () => {
+		it('does nothing', async () => {
+			const store = setup({
+				layers: {
+					active: [createDefaultLayer('foo')]
+				},
+				featureCollection: {
+					entries: [new BaFeature(new BaGeometry('data', SourceType.forGpx()), 'id')]
+				}
+			});
+			const instanceUnderTest = new FeatureCollectionPlugin();
+			const feature0 = new BaFeature(new BaGeometry('data0', SourceType.forGpx()), 'id1');
+			const feature1 = new BaFeature(new BaGeometry('data1', SourceType.forGpx()), 'id2');
+			vi.spyOn(storageService, 'loadFeatureCollection').mockReturnValue({
+				visible: false,
+				opacity: 0.5,
+				features: [feature0, feature1]
+			});
+			const storageServiceSpy = vi.spyOn(storageService, 'saveFeatureCollection');
+			await instanceUnderTest.register(store);
+
+			modifyLayer('foo', { visible: true, opacity: 0.2 });
+
+			expect(storageServiceSpy).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('when featureCollection `entries` property changes', () => {
+		it('removes an existing feature-collection layer and calls the StorageService', async () => {
+			const store = setup({
+				layers: {
+					active: [createDefaultLayer(FEATURE_COLLECTION_LAYER_ID)]
+				},
+				featureCollection: {
+					entries: [new BaFeature(new BaGeometry('data', SourceType.forGpx()), 'id')]
+				}
+			});
+			const instanceUnderTest = new FeatureCollectionPlugin();
+			const storageServiceSpy = vi.spyOn(storageService, 'clearFeatureCollection');
 			await instanceUnderTest.register(store);
 
 			expect(store.getState().layers.active).toHaveLength(1);
@@ -43,6 +200,7 @@ describe('FeatureCollectionPlugin', () => {
 			clearFeatures();
 
 			expect(store.getState().layers.active).toHaveLength(0);
+			expect(storageServiceSpy).toHaveBeenCalledOnce();
 		});
 
 		it('preserves existing features', async () => {
@@ -52,6 +210,7 @@ describe('FeatureCollectionPlugin', () => {
 				}
 			});
 			const instanceUnderTest = new FeatureCollectionPlugin();
+			const storageServiceSpy = vi.spyOn(storageService, 'saveFeatureCollection');
 			await instanceUnderTest.register(store);
 
 			addFeatures([
@@ -60,6 +219,7 @@ describe('FeatureCollectionPlugin', () => {
 			]);
 
 			expect(store.getState().featureCollection.entries).toHaveLength(3);
+			expect(storageServiceSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ visible: true, opacity: 1, features: expect.any(Array) }));
 		});
 
 		it('adds a GeoResource for each feature and adds the feature-collection layer', async () => {
@@ -88,8 +248,9 @@ describe('FeatureCollectionPlugin', () => {
 
 	describe('when layers `removed` property changes', () => {
 		describe('and the feature collection layer is removed', () => {
-			it('clears the feature collection', async () => {
+			it('clears the feature collection and calls the StorageService', async () => {
 				const store = setup({});
+				const storageServiceSpy = vi.spyOn(storageService, 'clearFeatureCollection');
 				const instanceUnderTest = new FeatureCollectionPlugin();
 				await instanceUnderTest.register(store);
 				addFeatures([
@@ -102,6 +263,7 @@ describe('FeatureCollectionPlugin', () => {
 				removeLayer(FEATURE_COLLECTION_LAYER_ID);
 
 				expect(store.getState().featureCollection.entries).toHaveLength(0);
+				expect(storageServiceSpy).toHaveBeenCalledOnce();
 			});
 		});
 
@@ -113,6 +275,7 @@ describe('FeatureCollectionPlugin', () => {
 						active: [createDefaultLayer(layerId)]
 					}
 				});
+				const storageServiceSpy = vi.spyOn(storageService, 'clearFeatureCollection');
 				const instanceUnderTest = new FeatureCollectionPlugin();
 				await instanceUnderTest.register(store);
 				addFeatures([
@@ -125,6 +288,7 @@ describe('FeatureCollectionPlugin', () => {
 				removeLayer(layerId);
 
 				expect(store.getState().featureCollection.entries).toHaveLength(2);
+				expect(storageServiceSpy).not.toHaveBeenCalled();
 			});
 		});
 	});
