@@ -79,7 +79,6 @@ export class StorageService {
 	 */
 	loadFeatureCollection() {
 		const featureCollection = this.#load(Scope_FeatureCollection);
-		// return result ? result.map((featureAsJson) => BaFeature.fromJSON(featureAsJson)) : result;
 
 		return featureCollection
 			? {
