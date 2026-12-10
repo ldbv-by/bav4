@@ -40,6 +40,9 @@ describe('global i18n', () => {
 		expect(map.global_featureCollection_georesource_desc).toBe(
 			'The data for this map layer is stored exclusively locally within this browser’s storage. No data is transmitted to external servers or third parties. Consequently, the data can only be accessed via this specific browser.'
 		);
+		expect(map.global_featureCollection_remove_layer(['My collection'])).toBe(
+			'Delete layer "My collection"? This will also permanently delete all local data of this layer from the browser storage. Continue?'
+		);
 		expect(map.global_georesource_keyword_local).toBe('Local');
 		expect(map.global_georesource_keyword_external).toBe('External');
 		expect(map.global_role_restriction_desc(['Role'])).toBe('Only users with "Role" access can access this data.');
@@ -94,6 +97,9 @@ describe('global i18n', () => {
 		expect(map.global_featureCollection_georesource_desc).toBe(
 			'Die Daten dieser Ebene werden ausschließlich lokal im Speicher dieses Browsers abgelegt. Es findet keine Übertragung an externe Server oder Dritte statt. Ein Zugriff auf die Daten ist daher nur über genau diesen Browser möglich.'
 		);
+		expect(map.global_featureCollection_remove_layer(['Meine Sammlung'])).toBe(
+			'Ebene "Meine Sammlung" löschen? Dabei werden auch alle lokalen Daten dieser Ebene dauerhaft aus dem Browser-Speicher gelöscht. Fortfahren?'
+		);
 		expect(map.global_georesource_keyword_local).toBe('Lokal');
 		expect(map.global_georesource_keyword_external).toBe('Extern');
 		expect(map.global_role_restriction_desc(['Rolle'])).toBe('Auf diese Daten können ausschließlich Nutzer mit "Rolle"-Zugang zugreifen.');
@@ -108,7 +114,7 @@ describe('global i18n', () => {
 	});
 
 	it('have the expected amount of translations', () => {
-		const expectedSize = 38;
+		const expectedSize = 39;
 		const deMap = provide('de');
 		const enMap = provide('en');
 

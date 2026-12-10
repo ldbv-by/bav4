@@ -36,6 +36,8 @@ export const provide = (lang) => {
 				global_featureCollection_remove_feature_title: 'Remove this object from “My collection”',
 				global_featureCollection_georesource_desc:
 					'The data for this map layer is stored exclusively locally within this browser’s storage. No data is transmitted to external servers or third parties. Consequently, the data can only be accessed via this specific browser.',
+				global_featureCollection_remove_layer: (params) =>
+					`Delete layer "${params[0]}"? This will also permanently delete all local data of this layer from the browser storage. Continue?`,
 				global_georesource_keyword_local: 'Local',
 				global_georesource_keyword_external: 'External',
 				global_georesource_keyword_local_desc: 'Locally available data. These data are not considered when sharing the map.',
@@ -84,6 +86,8 @@ export const provide = (lang) => {
 				global_featureCollection_remove_feature_title: 'Dieses Objekt aus "Meine Sammlung" entfernen',
 				global_featureCollection_georesource_desc:
 					'Die Daten dieser Ebene werden ausschließlich lokal im Speicher dieses Browsers abgelegt. Es findet keine Übertragung an externe Server oder Dritte statt. Ein Zugriff auf die Daten ist daher nur über genau diesen Browser möglich.',
+				global_featureCollection_remove_layer: (params) =>
+					`Ebene "${params[0]}" löschen? Dabei werden auch alle lokalen Daten dieser Ebene dauerhaft aus dem Browser-Speicher gelöscht. Fortfahren?`,
 				global_georesource_keyword_local: 'Lokal',
 				global_georesource_keyword_external: 'Extern',
 				global_georesource_keyword_local_desc: 'Lokal vorliegende Daten. Beim Teilen der Karte werden diese Daten nicht berücksichtigt.',
