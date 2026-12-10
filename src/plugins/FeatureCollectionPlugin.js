@@ -58,6 +58,7 @@ export class FeatureCollectionPlugin extends BaPlugin {
 						.setFeatures(entries)
 						.markAsLocalData(true)
 						.setHidden(true)
+						.setDescription(`${translate('global_featureCollection_georesource_desc')}`)
 						.setAttributionProvider(getAttributionForLocallyImportedOrCreatedGeoResource)
 				);
 				addLayer(FEATURE_COLLECTION_LAYER_ID, {

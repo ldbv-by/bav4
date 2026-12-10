@@ -120,6 +120,7 @@ describe('FeatureCollectionPlugin', () => {
 					.setFeatures([feature0, feature1])
 					.markAsLocalData(true)
 					.setHidden(true)
+					.setDescription('global_featureCollection_georesource_desc')
 					.setAttributionProvider(getAttributionForLocallyImportedOrCreatedGeoResource)
 			);
 		});
@@ -241,6 +242,7 @@ describe('FeatureCollectionPlugin', () => {
 					.setFeatures([feature0, feature1])
 					.markAsLocalData(true)
 					.setHidden(true)
+					.setDescription('global_featureCollection_georesource_desc')
 					.setAttributionProvider(getAttributionForLocallyImportedOrCreatedGeoResource)
 			);
 		});
