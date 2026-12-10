@@ -2,7 +2,7 @@
 	"name": "bav4",
 	"dependencies": {
 		"@geoblocks/ol-maplibre-layer": "2.0.0",
-		"chart.js": "4.6.2",
+		"chart.js": "4.6.3",
 		"dompurify": "3.5.1",
 		"geographiclib-geodesic": "2.2.0",
 		"lit-html": "3.3.3",
@@ -40,7 +40,7 @@
 		"webpack": "5.113.0",
 		"webpack-bundle-analyzer": "5.4.3",
 		"webpack-cli": "7.3.1",
-		"webpack-dev-server": "6.1.0"
+		"webpack-dev-server": "6.2.0"
 	},
 	"overrides": {
 		"playwright": "1.65.0"
