@@ -2,6 +2,7 @@
  * @module plugins/BeforeUnloadPlugin
  */
 
+import { FEATURE_COLLECTION_GEORESOURCE_ID } from '@src/domain/geoResources';
 import { Tools } from '../domain/tools';
 import { $injector } from '../injection';
 import { observe } from '../utils/storeUtils';
@@ -51,6 +52,7 @@ export class BeforeUnloadPlugin extends BaPlugin {
 					active
 						.map((l) => geoResourceService.resolve(geoResourceService.byId(l.geoResourceId)))
 						.flat()
+						.filter((gr) => gr.id !== FEATURE_COLLECTION_GEORESOURCE_ID)
 						.map((gr) => gr.hasLocalData?.() ?? false)
 						.some((v) => v === true)
 				) {
