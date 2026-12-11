@@ -40,7 +40,7 @@ export class BaGeometry {
 	}
 
 	/**
-	 * Serializes this geometry and its source type.
+	 * Serializes this geometry.
 	 * @returns {{data: string, sourceType: {name: string, version: string|null, srid: number|null}}}
 	 */
 	toJSON() {

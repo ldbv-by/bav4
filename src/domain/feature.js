@@ -123,6 +123,10 @@ export class BaFeature {
 		return this.#geometry;
 	}
 
+	/**
+	 * Serializes this feature.
+	 * @returns {{id: string, geometry: object, styleHint: *, style: *, properties: Object<string, *>}}
+	 */
 	toJSON() {
 		return {
 			id: this.#id,
@@ -133,6 +137,11 @@ export class BaFeature {
 		};
 	}
 
+	/**
+	 * Creates a feature from its serialized representation.
+	 * @param {object|string} json serialized feature object or JSON text
+	 * @returns {BaFeature}
+	 */
 	static fromJSON(json) {
 		const value = isString(json) ? JSON.parse(json) : json;
 		const geometry = value.geometry ?? value._geometry;
