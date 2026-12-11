@@ -2,7 +2,7 @@
  * @module modules/csGlobe/services/CsLayerService
  */
 
-import { ImageryLayer, UrlTemplateImageryProvider, WebMapServiceImageryProvider } from '@cesium/engine';
+import { Request as CesiumRequest, ImageryLayer, Resource, UrlTemplateImageryProvider, WebMapServiceImageryProvider } from '@cesium/engine';
 import { UnavailableGeoResourceError } from '@src/domain/errors';
 import { GeoResourceAuthenticationType, GeoResourceTypes } from '@src/domain/geoResources';
 import { $injector } from '@src/injection';
@@ -34,13 +34,11 @@ export class CsLayerService {
 		);
 
 		const imageryLayerAsProxy = (geoResource, imageryLayer) => {
-			const handler = {
+			const proxy = new Proxy(imageryLayer, {
 				get: function () {
 					return Reflect.get(...arguments);
 				}
-			};
-
-			const proxy = new Proxy(imageryLayer, handler);
+			});
 			proxy.id = layerId;
 			proxy.geoResourceId = geoResource.id;
 			return proxy;
@@ -160,7 +158,75 @@ export class CsLayerService {
 	 * @returns WebMapServiceImageryService
 	 */
 	_createWebMapServiceImageryProvider(options) {
-		return new WebMapServiceImageryProvider(options);
+		const requestFunction = async (request, resource) => {
+			const {
+				HttpService: httpService,
+				ConfigService: configService,
+				GeoResourceService: geoResourceService
+			} = $injector.inject('HttpService', 'ConfigService', 'GeoResourceService');
+
+			try {
+
+				//#### CESIUM INTERNAL
+				// TODO Comment why
+				// S. ImageryProvider resource.fetchImage + Resource.fetchImage
+				const flipY = true;
+				const skipColorSpaceConversion = false;
+				const preferImageBitmap = true;
+
+				const createDefer = () => {
+					let resolve;
+					let reject;
+					const promise = new Promise(function (res, rej) {
+						resolve = res;
+						reject = rej;
+					});
+
+					return {
+						resolve: resolve,
+						reject: reject,
+						promise: promise,
+					};
+				}
+				// #### CESIUM INTERNAL END
+
+				//const { username, password } = credential;
+				const response = await httpService.get(request.url, {
+					timeout: 3000,
+					headers: new Headers({
+						//	Authorization: `Basic ${encodeBase64(`${username}:${password}`)}`
+					})
+				});
+
+				if (response.status !== 200) {
+					//return handleUnexpectedStatusCode(geoResourceId, response);
+				}
+
+				const deferred = createDefer();
+				Resource._Implementations.createImage(
+					request,
+					resource.isCrossOriginUrl,
+					deferred,
+					flipY,
+					skipColorSpaceConversion,
+					preferImageBitmap,
+				);
+
+				return deferred.promise;
+			} catch (error) {
+				throw new UnavailableGeoResourceError(error.message /* geoResourceId */);
+			}
+		};
+
+		//const resource = new Resource({ url: options.url, request: this._createProxyRequest(requestFunction) });
+		//options.url = resource;
+		const provider = new WebMapServiceImageryProvider(options);
+		const originalRequestImage = provider.requestImage.bind(provider);
+		provider.requestImage = (x, y, level, request) => {
+			return originalRequestImage(x, y, level, this._createProxyRequest(request, provider._resource, requestFunction));
+		};
+
+		return provider;
 	}
 
 	/**
@@ -170,5 +236,32 @@ export class CsLayerService {
 	 */
 	_createUrlTemplateImageryProvider(options) {
 		return new UrlTemplateImageryProvider(options);
+	}
+
+	_createProxyRequest(request, resource, requestFunction, cancelFunction) {
+		// @ts-ignore
+		return new Proxy(request, {
+			get(target, prop, receiver) {
+				if (prop === 'requestFunction') {
+					return () => {
+						return requestFunction ? requestFunction(target, resource) : undefined;
+					};
+				}
+
+				if (prop === 'cancelFunction') {
+					return () => {
+						return cancelFunction ? cancelFunction(target) : undefined;
+					};
+				}
+
+				const value = Reflect.get(target, prop, receiver);
+
+				if (typeof value === 'function') {
+					return value.bind(target);
+				}
+
+				return Reflect.get(target, prop, receiver);
+			}
+		});
 	}
 }
