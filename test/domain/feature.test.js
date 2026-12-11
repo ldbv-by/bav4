@@ -74,4 +74,64 @@ describe('Feature', () => {
 
 		expect(feature.style).toEqual({ baseColor: '#ff0000' });
 	});
+
+	it('serializes and deserializes a feature', () => {
+		const geometry = new BaGeometry('data', new SourceType(SourceTypeName.EWKT, null, 3857));
+		const feature = new BaFeature(geometry, 'id').set('foo', 'bar').setStyleHint(StyleHint.HIGHLIGHT).setStyle({ baseColor: '#ff0000' });
+
+		const json = feature.toJSON();
+		const restored = BaFeature.fromJSON(json);
+
+		expect(json).toEqual({
+			id: 'id',
+			geometry: geometry.toJSON(),
+			styleHint: StyleHint.HIGHLIGHT,
+			style: { baseColor: '#ff0000' },
+			properties: { foo: 'bar' }
+		});
+		expect(restored.id).toBe(feature.id);
+		expect(restored.geometry).toEqual(feature.geometry);
+		expect(restored.styleHint).toBe(feature.styleHint);
+		expect(restored.style).toEqual(feature.style);
+		expect(restored.getProperties()).toEqual(feature.getProperties());
+	});
+
+	it('deserializes a feature from JSON text', () => {
+		const feature = new BaFeature(new BaGeometry('data', new SourceType(SourceTypeName.GPX)), 'id');
+
+		const restored = BaFeature.fromJSON(JSON.stringify(feature));
+
+		expect(restored.id).toBe('id');
+		expect(restored.geometry).toEqual(feature.geometry);
+		expect(restored.getProperties()).toEqual({});
+	});
+
+	it('deserializes legacy feature fields', () => {
+		const geometry = new BaGeometry('data', new SourceType(SourceTypeName.EWKT));
+		const restored = BaFeature.fromJSON({
+			_id: 'legacy-id',
+			_geometry: geometry.toJSON(),
+			_styleHint: StyleHint.HIGHLIGHT,
+			_style: { baseColor: '#00ff00' },
+			_properties: { name: 'Legacy feature' }
+		});
+
+		expect(restored.id).toBe('legacy-id');
+		expect(restored.geometry).toEqual(geometry);
+		expect(restored.styleHint).toBe(StyleHint.HIGHLIGHT);
+		expect(restored.style).toEqual({ baseColor: '#00ff00' });
+		expect(restored.getProperties()).toEqual({ name: 'Legacy feature' });
+	});
+
+	it('defaults to empty properties when serialized properties are null', () => {
+		const geometry = new BaGeometry('data', new SourceType(SourceTypeName.GPX));
+		const restored = BaFeature.fromJSON({
+			id: 'id',
+			geometry: geometry.toJSON(),
+			properties: null,
+			_properties: null
+		});
+
+		expect(restored.getProperties()).toEqual({});
+	});
 });

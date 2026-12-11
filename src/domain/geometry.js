@@ -40,6 +40,47 @@ export class BaGeometry {
 	}
 
 	/**
+	 * Serializes this geometry.
+	 * @returns {{data: string, sourceType: {name: string, version: string|null, srid: number|null}}}
+	 */
+	toJSON() {
+		return {
+			data: this.#data,
+			sourceType: {
+				name: this.#sourceType.name,
+				version: this.#sourceType.version,
+				srid: this.#sourceType.srid
+			}
+		};
+	}
+
+	/**
+	 * Creates a geometry from its serialized representation.
+	 * @param {object|string} json serialized geometry object or JSON text
+	 * @returns {BaGeometry}
+	 */
+	static fromJSON(json) {
+		const value = isString(json) ? JSON.parse(json) : json;
+		const data = value.data ?? value._data;
+		const sourceType = value.sourceType ?? value._sourceType;
+
+		if (isString(sourceType)) {
+			return new BaGeometry(data, new SourceType(sourceType));
+		}
+
+		const restoredSourceType =
+			sourceType instanceof SourceType
+				? sourceType
+				: new SourceType(
+						sourceType.name ?? sourceType._name,
+						sourceType.version ?? sourceType._version ?? null,
+						sourceType.srid ?? sourceType._srid ?? null
+					);
+
+		return new BaGeometry(data, restoredSourceType);
+	}
+
+	/**
 	 * Returns an Array of all supported vector source type names.
 	 * @return {Readonly<Array<SourceTypeName>>}
 	 */

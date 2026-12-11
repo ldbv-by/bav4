@@ -1,6 +1,7 @@
 import infoSvg from '@src/assets/icons/info.svg';
 import peopleSvg from '@src/assets/icons/people.svg';
 import {
+	FEATURE_COLLECTION_GEORESOURCE_ID,
 	GeoResourceFuture,
 	GeoResourceTypes,
 	OafGeoResource,
@@ -96,7 +97,7 @@ describe('LayerItem', () => {
 			}
 		);
 		$injector
-			.registerSingleton('TranslationService', { translate: (key) => key })
+			.registerSingleton('TranslationService', { translate: (key, params = []) => `${key}${params.length ? ` [${params.join(',')}]` : ''}` })
 			.registerSingleton('GeoResourceService', geoResourceService)
 			.registerSingleton('FileStorageService', fileStorageService)
 			.registerSingleton('EnvironmentService', environmentService);
@@ -1380,7 +1381,7 @@ describe('LayerItem', () => {
 				layerSwipe: layerSwipeReducer
 			});
 			$injector
-				.registerSingleton('TranslationService', { translate: (key) => key })
+				.registerSingleton('TranslationService', { translate: (key, params = []) => `${key}${params.length ? ` [${params.join(',')}]` : ''}` })
 				.registerSingleton('GeoResourceService', geoResourceService)
 				.registerSingleton('FileStorageService', fileStorageService);
 			return store;
@@ -1533,7 +1534,7 @@ describe('LayerItem', () => {
 			const setupStore = (state) => {
 				store = TestUtils.setupStoreAndDi(state, { layers: layersReducer, layerSwipe: layerSwipeReducer });
 				$injector
-					.registerSingleton('TranslationService', { translate: (key) => key })
+					.registerSingleton('TranslationService', { translate: (key, params = []) => `${key}${params.length ? ` [${params.join(',')}]` : ''}` })
 					.registerSingleton('GeoResourceService', geoResourceService)
 					.registerSingleton('FileStorageService', fileStorageService);
 				return store;
@@ -1822,6 +1823,62 @@ describe('LayerItem', () => {
 				expect(store.getState().layers.active[1].id).toBe('id2');
 				expect(geoResourceServiceSpy).toHaveBeenCalledWith('geoResourceId0');
 			});
+
+			it('shows a confirm dialog before removing a feature collection and removes it when confirmed', async () => {
+				vi.spyOn(geoResourceService, 'byId').mockReturnValue(
+					new VectorGeoResource(FEATURE_COLLECTION_GEORESOURCE_ID, 'My collection', VectorSourceType.KML)
+				);
+				const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+				const layer = {
+					...createDefaultLayerProperties(),
+					id: 'id0',
+					geoResourceId: FEATURE_COLLECTION_GEORESOURCE_ID,
+					visible: true,
+					zIndex: 0,
+					opacity: 1
+				};
+				const store = setupStore({
+					layers: {
+						active: [layer],
+						background: 'bg0'
+					}
+				});
+				const element = await TestUtils.render(LayerItem.tag);
+				element.layerId = layer.id;
+
+				element.shadowRoot.querySelector('#remove').click();
+
+				expect(confirmSpy).toHaveBeenCalledExactlyOnceWith('global_featureCollection_remove_layer [global_featureCollection_layer_label]');
+				expect(store.getState().layers.active).toHaveLength(0);
+			});
+
+			it('keeps a feature collection when removal is canceled in the confirm dialog', async () => {
+				vi.spyOn(geoResourceService, 'byId').mockReturnValue(
+					new VectorGeoResource(FEATURE_COLLECTION_GEORESOURCE_ID, 'My collection', VectorSourceType.KML)
+				);
+				const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+				const layer = {
+					...createDefaultLayerProperties(),
+					id: 'id0',
+					geoResourceId: FEATURE_COLLECTION_GEORESOURCE_ID,
+					visible: true,
+					zIndex: 0,
+					opacity: 1
+				};
+				const store = setupStore({
+					layers: {
+						active: [layer],
+						background: 'bg0'
+					}
+				});
+				const element = await TestUtils.render(LayerItem.tag);
+				element.layerId = layer.id;
+
+				element.shadowRoot.querySelector('#remove').click();
+
+				expect(confirmSpy).toHaveBeenCalledExactlyOnceWith('global_featureCollection_remove_layer [global_featureCollection_layer_label]');
+				expect(store.getState().layers.active).toHaveLength(1);
+			});
 		});
 
 		describe('event handling', () => {
@@ -1842,7 +1899,7 @@ describe('LayerItem', () => {
 					layerSwipe: layerSwipeReducer
 				});
 				$injector
-					.registerSingleton('TranslationService', { translate: (key) => key })
+					.registerSingleton('TranslationService', { translate: (key, params = []) => `${key}${params.length ? ` [${params.join(',')}]` : ''}` })
 					.registerSingleton('GeoResourceService', geoResourceService)
 					.registerSingleton('FileStorageService', fileStorageService);
 				return store;
@@ -1934,7 +1991,7 @@ describe('LayerItem', () => {
 			};
 			store = TestUtils.setupStoreAndDi(state, { layers: layersReducer, layerSwipe: layerSwipeReducer });
 			$injector
-				.registerSingleton('TranslationService', { translate: (key) => key })
+				.registerSingleton('TranslationService', { translate: (key, params = []) => `${key}${params.length ? ` [${params.join(',')}]` : ''}` })
 				.registerSingleton('GeoResourceService', geoResourceService)
 				.registerSingleton('FileStorageService', fileStorageService);
 

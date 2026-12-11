@@ -122,4 +122,41 @@ export class BaFeature {
 	get geometry() {
 		return this.#geometry;
 	}
+
+	/**
+	 * Serializes this feature.
+	 * @returns {{id: string, geometry: object, styleHint: *, style: *, properties: Object<string, *>}}
+	 */
+	toJSON() {
+		return {
+			id: this.#id,
+			geometry: this.#geometry.toJSON(),
+			styleHint: this.#styleHint,
+			style: this.#style,
+			properties: this.getProperties()
+		};
+	}
+
+	/**
+	 * Creates a feature from its serialized representation.
+	 * @param {object|string} json serialized feature object or JSON text
+	 * @returns {BaFeature}
+	 */
+	static fromJSON(json) {
+		const value = isString(json) ? JSON.parse(json) : json;
+		const geometry = value.geometry ?? value._geometry;
+		const feature = new BaFeature(BaGeometry.fromJSON(geometry), value.id ?? value._id);
+		const styleHint = value.styleHint ?? value._styleHint;
+		const style = value.style ?? value._style;
+
+		if (styleHint !== undefined) {
+			feature.setStyleHint(styleHint);
+		}
+		if (style !== undefined) {
+			feature.setStyle(style);
+		}
+		Object.entries(value.properties ?? value._properties ?? {}).forEach(([key, propertyValue]) => feature.set(key, propertyValue));
+
+		return feature;
+	}
 }
