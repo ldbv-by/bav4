@@ -9,7 +9,7 @@ describe('i18n for feedback module', () => {
 		expect(map.feedback_categorySelection_error).toBe('Pflichtfeld');
 		expect(map.feedback_changeDescription).toBe('Ihre Nachricht');
 		expect(map.feedback_mapFeedback_disclaimer).toBe(
-			'Das LDBV behält sich grundsätzlich vor, Meldungen nicht zu übernehmen. Für evtl. Rückfragen, sowie zur Information über die weitere Bearbeitung, empfehlen wir die Angabe Ihrer E-Mail-Adresse.'
+			'Das LDBV behält sich grundsätzlich vor, Meldungen nicht zu übernehmen. Für evtl. Rückfragen sowie zur Information über die weitere Bearbeitung empfehlen wir die Angabe Ihrer E-Mail-Adresse.'
 		);
 		expect(map.feedback_generalFeedback_disclaimer).toBe(
 			'Für evtl. Rückfragen, sowie zur Information über die weitere Bearbeitung, empfehlen wir die Angabe Ihrer E-Mail-Adresse.'
