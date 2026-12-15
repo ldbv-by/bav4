@@ -4,6 +4,9 @@
 import { isRgbaColor, isRgbColor, isString } from './checks';
 import { multiplyMatrices } from './multiplyMatrices';
 
+export const REGEX_CSS_RGBA = /^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(0?\.\d+|1(?:\.0+)?)\s*\)$/i;
+export const REGEX_HEX_RGB = /^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/;
+
 /**
  * Returns the `RGB` part of a `RGBA` definition or `null`.
  * @param {*} rgbaCandidate

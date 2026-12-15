@@ -739,6 +739,28 @@ describe('geojsonStyleFunction', () => {
 		expect(lineStyles[0].getStroke().getWidth()).toBe(4);
 	});
 
+	it('should handle a stroke style with css rgba value', () => {
+		const lineFeature = getFeatureWithProperties({ 'stroke-opacity': 0.42, stroke: 'rgba(134, 138, 15, 0.82)', 'stroke-width': 4 });
+
+		const lineStyles = geojsonStyleFunction(lineFeature);
+
+		expect(lineStyles).toBeDefined();
+		expect(lineStyles.length).toBe(1);
+		expect(lineStyles[0].getStroke().getColor()).toEqual([134, 138, 15, 0.42]);
+		expect(lineStyles[0].getStroke().getWidth()).toBe(4);
+	});
+
+	it('should handle a stroke style with invalid color value', () => {
+		const lineFeature = getFeatureWithProperties({ 'stroke-opacity': 0.42, stroke: 'something invalid', 'stroke-width': 4 });
+
+		const lineStyles = geojsonStyleFunction(lineFeature);
+
+		expect(lineStyles).toBeDefined();
+		expect(lineStyles.length).toBe(1);
+		expect(lineStyles[0].getStroke().getColor()).toEqual([85, 85, 85, 0.42]);
+		expect(lineStyles[0].getStroke().getWidth()).toBe(4);
+	});
+
 	it('should return a fill style', () => {
 		const lineFeature = getFeatureWithProperties({ 'fill-opacity': 0.21, fill: '#00ff00' });
 
@@ -747,6 +769,26 @@ describe('geojsonStyleFunction', () => {
 		expect(lineStyles).toBeDefined();
 		expect(lineStyles.length).toBe(1);
 		expect(lineStyles[0].getFill().getColor()).toEqual([0, 255, 0, 0.21]);
+	});
+
+	it('should handle style with css rgba colors', () => {
+		const lineFeature = getFeatureWithProperties({ 'fill-opacity': 0.21, fill: 'rgba(42, 21, 111, 0.6)' });
+
+		const lineStyles = geojsonStyleFunction(lineFeature);
+
+		expect(lineStyles).toBeDefined();
+		expect(lineStyles.length).toBe(1);
+		expect(lineStyles[0].getFill().getColor()).toEqual([42, 21, 111, 0.21]);
+	});
+
+	it('should handle style with invalid color value', () => {
+		const lineFeature = getFeatureWithProperties({ fill: 'foobar' });
+		const expectedDefaultColor = [85, 85, 85, 0.6];
+		const lineStyles = geojsonStyleFunction(lineFeature);
+
+		expect(lineStyles).toBeDefined();
+
+		expect(lineStyles[0].getFill().getColor()).toEqual(expectedDefaultColor);
 	});
 });
 
