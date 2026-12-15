@@ -11,7 +11,7 @@ import { Tools } from '../../../domain/tools';
 import { $injector } from '../../../injection';
 import { AssetSourceType, getAssetSource } from '../../../utils/assets';
 import { isRgbaColor, isString } from '../../../utils/checks';
-import { getContrastColorFrom, hexToRgb, rgbaToRgb, rgbToHex } from '../../../utils/colors';
+import { getContrastColorFrom, hexToRgb, REGEX_CSS_RGBA, REGEX_HEX_RGB, rgbaToRgb, rgbToHex } from '../../../utils/colors';
 import { asInternalProperty } from '../../../utils/propertyUtils';
 import markerIcon from '../assets/marker.svg';
 import { GEODESIC_CALCULATION_STATUS, GEODESIC_FEATURE_PROPERTY } from '../ol/geodesic/geodesicGeometry';
@@ -232,23 +232,43 @@ export const geojsonStyleFunction = (feature) => {
 		return simpleStyleProperties;
 	};
 
+	const parseColorValue = (colorValue) => {
+		/**
+		 * Parsing colorValues by detecting CSS rgba color strings and hexadecimal color strings.
+		 * Resulting in an rgb array or the default style color.
+		 */
+		const defaultStyleColor = [85, 85, 85];
+
+		const isHex = colorValue.match(REGEX_HEX_RGB);
+		if (isHex) {
+			return hexToRgb(colorValue);
+		}
+		const rgbaMatch = colorValue.match(REGEX_CSS_RGBA);
+
+		if (rgbaMatch) {
+			const [, r, g, b, _a] = rgbaMatch;
+			return [Number(r), Number(g), Number(b)];
+		}
+
+		return defaultStyleColor;
+	};
+
 	const featureStyleProperties = feature ? getSimpleStylePropertiesFrom(feature) : {};
 	const geoJsonStyleProperties = { ...defaultStyleProperties, ...featureStyleProperties };
-
 	return [
 		new Style({
 			image: new CircleStyle({
 				fill: new Fill({
-					color: hexToRgb(geoJsonStyleProperties['marker-color']).concat([1])
+					color: parseColorValue(geoJsonStyleProperties['marker-color']).concat([1])
 				}),
 				radius: markerSizeToRadius(geoJsonStyleProperties['marker-size'])
 			}),
 			stroke: new Stroke({
-				color: hexToRgb(geoJsonStyleProperties['stroke']).concat([geoJsonStyleProperties['stroke-opacity']]),
+				color: parseColorValue(geoJsonStyleProperties['stroke']).concat([geoJsonStyleProperties['stroke-opacity']]),
 				width: geoJsonStyleProperties['stroke-width']
 			}),
 			fill: new Fill({
-				color: hexToRgb(geoJsonStyleProperties['fill']).concat([geoJsonStyleProperties['fill-opacity']])
+				color: parseColorValue(geoJsonStyleProperties['fill']).concat([geoJsonStyleProperties['fill-opacity']])
 			})
 		})
 	];
