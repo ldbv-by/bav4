@@ -131,6 +131,30 @@ describe('MainMenuPlugin', () => {
 			});
 		});
 
+		describe('`TOPIC` query parameter available', () => {
+			it('sets the topics tab id', async () => {
+				const queryParam = new URLSearchParams(`${QueryParameters.TOPIC}=topicId`);
+				vi.spyOn(environmentServiceMock, 'getQueryParams').mockReturnValue(queryParam);
+				const store = setup();
+				const instanceUnderTest = new MainMenuPlugin();
+
+				instanceUnderTest._init();
+
+				expect(store.getState().mainMenu.tab).toBe(TabIds.TOPICS);
+			});
+
+			it('prioritizes a valid menu id', async () => {
+				const queryParam = new URLSearchParams(`${QueryParameters.MENU_ID}=4&${QueryParameters.TOPIC}=topicId`);
+				vi.spyOn(environmentServiceMock, 'getQueryParams').mockReturnValue(queryParam);
+				const store = setup();
+				const instanceUnderTest = new MainMenuPlugin();
+
+				instanceUnderTest._init();
+
+				expect(store.getState().mainMenu.tab).toBe(TabIds.MISC);
+			});
+		});
+
 		describe('`CATALOG_NODE_IDS` query parameter available', () => {
 			it('sets the catalog node ids', async () => {
 				const queryParam = new URLSearchParams(`${QueryParameters.CATALOG_NODE_IDS}=node0,node1`);
