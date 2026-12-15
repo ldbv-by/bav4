@@ -238,6 +238,7 @@ export const geojsonStyleFunction = (feature) => {
 		const rgbaMatch = colorValue.match(REGEX_CSS_RGBA);
 
 		if (rgbaMatch) {
+			// eslint-disable-next-line no-unused-vars
 			const [, r, g, b, _a] = rgbaMatch;
 			return [Number(r), Number(g), Number(b)];
 		}
