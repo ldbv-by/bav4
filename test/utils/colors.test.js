@@ -1,4 +1,4 @@
-import { getContrastColorFrom, hexToRgb, hsvToRgb, rgbToHex, rgbToHsv } from '../../src/utils/colors';
+import { getContrastColorFrom, hexToRgb, hsvToRgb, REGEX_CSS_RGBA, REGEX_HEX_RGB, rgbToHex, rgbToHsv } from '../../src/utils/colors';
 
 const Rgb_White = [255, 255, 255];
 const Rgb_Red = [255, 0, 0];
@@ -83,5 +83,22 @@ describe('getContrastColorFrom', () => {
 		expect(getContrastColorFrom(Rgb_Yellow)).toEqual([29.07, 29.07, 29.07]);
 		expect(getContrastColorFrom(rgbDarkBlue)).toEqual(Rgb_White);
 		expect(getContrastColorFrom(rgbLightBlue)).toEqual(Rgb_Black);
+	});
+});
+
+describe('REGEX_CSS_RGBA', () => {
+	it('should detect CSS rgba colors', () => {
+		expect(''.match(REGEX_CSS_RGBA)).toBeNull();
+		expect('rgba(42,foo, bar,0.4)'.match(REGEX_CSS_RGBA)).toBeNull();
+		expect('rgba  ( 42,21,21,0.9)'.match(REGEX_CSS_RGBA)).toBeDefined();
+	});
+});
+
+describe('REGEX_HEX_RGB', () => {
+	it('should detect hexadecimal rgb colors', () => {
+		expect(''.match(REGEX_HEX_RGB)).toBeNull();
+		expect('#foo)'.match(REGEX_HEX_RGB)).toBeNull();
+		expect('#5F3)'.match(REGEX_HEX_RGB)).toBeDefined();
+		expect('#52F132)'.match(REGEX_HEX_RGB)).toBeDefined();
 	});
 });
