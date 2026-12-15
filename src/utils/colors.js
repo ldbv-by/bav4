@@ -3,6 +3,9 @@
  */
 import { isString } from './checks';
 
+export const REGEX_CSS_RGBA = /^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(0?\.\d+|1(?:\.0+)?)\s*\)$/i;
+export const REGEX_HEX_RGB = /^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/;
+
 const Min_Color_Components_Count = 3;
 const isRGBColor = (rgbCandidate) => {
 	const rgb_min = 0;

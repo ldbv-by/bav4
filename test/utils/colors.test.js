@@ -85,3 +85,20 @@ describe('getContrastColorFrom', () => {
 		expect(getContrastColorFrom(rgbLightBlue)).toEqual(Rgb_Black);
 	});
 });
+
+describe('REGEX_CSS_RGBA', () => {
+	it('should detect CSS rgba colors', () => {
+		expect(''.match(REGEX_CSS_RGBA)).toBeNull();
+		expect('rgba(42,foo, bar,0.4)'.match(REGEX_CSS_RGBA)).toBeNull();
+		expect('rgba  ( 42,21,21,0.9)'.match(REGEX_CSS_RGBA)).toBeDefined();
+	});
+});
+
+describe('REGEX_HEX_RGB', () => {
+	it('should detect hexadecimal rgb colors', () => {
+		expect(''.match(REGEX_HEX_RGB)).toBeNull();
+		expect('#foo)'.match(REGEX_HEX_RGB)).toBeNull();
+		expect('#5F3)'.match(REGEX_HEX_RGB)).toBeDefined();
+		expect('#52F132)'.match(REGEX_HEX_RGB)).toBeDefined();
+	});
+});
