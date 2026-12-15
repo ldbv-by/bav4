@@ -6,7 +6,8 @@ import { TabIds } from '@src/domain/mainMenu';
 import { Tools } from '@src/domain/tools';
 import { $injector } from '@src/injection';
 import { Checkbox } from '@src/modules/commons/components/checkbox/Checkbox';
-import chevronSvg from '@src/modules/layerManager/components/assets/chevron.svg';
+import chevronDoubleDownSvg from '@src/modules/layerManager/components/assets/chevronDoubleDown.svg';
+import chevronDoubleUpSvg from '@src/modules/layerManager/components/assets/chevronDoubleUp.svg';
 import { LayerItem } from '@src/modules/layerManager/components/LayerItem';
 import { LayerManager } from '@src/modules/layerManager/components/LayerManager';
 import { PredefinedConfiguration } from '@src/services/PredefinedConfigurationService.js';
@@ -246,6 +247,7 @@ describe('LayerManager', () => {
 
 			expect(buttonExpandOrCollapse.label).toBe('layerManager_expand_all');
 			expect(buttonExpandOrCollapse.title).toBe('layerManager_expand_all_title');
+			expect(buttonExpandOrCollapse.icon).toBe(chevronDoubleDownSvg);
 
 			expect(buttonLayerSwipe.label).toBe('layerManager_compare');
 			expect(buttonLayerSwipe.title).toBe('layerManager_compare_title');
@@ -260,7 +262,7 @@ describe('LayerManager', () => {
 
 			expect(buttonExpandOrCollapse.label).toBe('layerManager_collapse_all');
 			expect(buttonExpandOrCollapse.title).toBe('layerManager_collapse_all_title');
-			expect(buttonExpandOrCollapse.icon).toBe(chevronSvg);
+			expect(buttonExpandOrCollapse.icon).toBe(chevronDoubleUpSvg);
 
 			expect(buttonLayerSwipe.label).toBe('layerManager_compare_stop');
 			expect(buttonLayerSwipe.title).toBe('layerManager_compare_stop_title');

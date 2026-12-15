@@ -151,7 +151,7 @@ describe('GeoResource provider', () => {
 		updateInterval: 100,
 		limit: 4242,
 		filter: 'filterExpr',
-		apiLevel: 3,
+		apiLevel: 2,
 		clusterParams: { foo: 'bar' },
 		baseColor: '#ff0000',
 		displayFeatureLabels: true,
@@ -361,6 +361,7 @@ describe('GeoResource provider', () => {
 
 			validateGeoResourceProperties(oafGeoResource, oafDefinition);
 			expect(oafGeoResource.collectionId).toBe('oafCollectionId');
+			expect(oafGeoResource.apiLevel).toBe(3);
 			expect(oafGeoResource._attributionProvider).toBe(getBvvAttribution);
 			expect(oafGeoResource._attribution).not.toBeNull();
 		});
@@ -381,7 +382,7 @@ describe('GeoResource provider', () => {
 			expect(oafGeoResource.timestamps).toEqual(['20001231']);
 			expect(oafGeoResource.updateInterval).toBe(100);
 			expect(oafGeoResource.filter).toBe('filterExpr');
-			expect(oafGeoResource.apiLevel).toBe(3);
+			expect(oafGeoResource.apiLevel).toBe(2);
 			expect(oafGeoResource.limit).toBe(4242);
 			expect(oafGeoResource.clusterParams).toEqual({ foo: 'bar' });
 			expect(oafGeoResource.style.baseColor).toBe('#ff0000');

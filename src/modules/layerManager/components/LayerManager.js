@@ -17,7 +17,8 @@ import { toggleCurrentTool } from '@src/store/tools/tools.action';
 import { LAYER_DRAG_ID_KEY } from '@src/utils/markup';
 import { html, nothing } from 'lit-html';
 import { repeat } from 'lit-html/directives/repeat.js';
-import chevronSvg from './assets/chevron.svg';
+import chevronDoubleDownSvg from './assets/chevronDoubleDown.svg';
+import chevronDoubleUpSvg from './assets/chevronDoubleUp.svg';
 import css from './layerManager.css?inline';
 
 const Update_Stack_Items = 'update_stack_items';
@@ -348,7 +349,7 @@ export class LayerManager extends MvuElement {
 							.label=${expandOrCollapseLabel}
 							.title=${expandOrCollapseTitle}
 							.type=${'secondary'}
-							.icon=${chevronSvg}
+							.icon=${stackItemsExpandable ? chevronDoubleDownSvg : chevronDoubleUpSvg}
 							@click=${expandOrCollapseAction}
 						></ba-button>
 						<ba-button

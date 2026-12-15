@@ -43,7 +43,7 @@ export const provide = (lang) => {
 				feedback_categorySelection_error: 'Pflichtfeld',
 				feedback_changeDescription: 'Ihre Nachricht',
 				feedback_mapFeedback_disclaimer:
-					'Das LDBV behält sich grundsätzlich vor, Meldungen nicht zu übernehmen. Für evtl. Rückfragen, sowie zur Information über die weitere Bearbeitung, empfehlen wir die Angabe Ihrer E-Mail-Adresse.',
+					'Das LDBV behält sich grundsätzlich vor, Meldungen nicht zu übernehmen. Für evtl. Rückfragen sowie zur Information über die weitere Bearbeitung empfehlen wir die Angabe Ihrer E-Mail-Adresse.',
 				feedback_generalFeedback_disclaimer:
 					'Für evtl. Rückfragen, sowie zur Information über die weitere Bearbeitung, empfehlen wir die Angabe Ihrer E-Mail-Adresse.',
 				feedback_eMail_error: 'Keine gültige E-Mail-Adresse',
