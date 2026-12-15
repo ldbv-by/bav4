@@ -147,6 +147,27 @@ describe('LayersPlugin', () => {
 				expect(replaceForRetinaDisplaySpy).toHaveBeenCalled();
 			});
 
+			it('adds the configured layer from default topic when the current topic has no default base GeoResource', () => {
+				const store = setup();
+				const configuredBgId = 'atkis';
+				setCurrent('topicId');
+				const instanceUnderTest = new LayersPlugin();
+
+				vi.spyOn(geoResourceServiceMock, 'all').mockReturnValue([
+					new XyzGeoResource('some1', 'someLabel1', 'someUrl1'),
+					new XyzGeoResource(configuredBgId, 'someLabel0', 'someUrl0')
+				]);
+				vi.spyOn(topicsServiceMock, 'byId').mockReturnValue(new Topic('topicId', 'label', 'description'));
+				vi.spyOn(topicsServiceMock, 'default').mockReturnValue(new Topic('default', 'label', 'description', null, configuredBgId));
+				const replaceForRetinaDisplaySpy = vi.spyOn(instanceUnderTest, '_replaceForEnvironment').mockImplementation((id) => id);
+
+				instanceUnderTest._addLayersFromConfig();
+
+				expect(store.getState().layers.active.length).toBe(1);
+				expect(store.getState().layers.active[0].id).toBe(configuredBgId);
+				expect(replaceForRetinaDisplaySpy).toHaveBeenCalledWith(configuredBgId);
+			});
+
 			it('adds the first found layer ', () => {
 				const store = setup();
 				const instanceUnderTest = new LayersPlugin();

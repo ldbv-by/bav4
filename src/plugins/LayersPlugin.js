@@ -150,7 +150,7 @@ export class LayersPlugin extends BaPlugin {
 				topics: { current }
 			} = storeService.getStore().getState();
 			//we take the bg layer from the topic configuration
-			const { defaultBaseGeoR } = topicsService.byId(current) || topicsService.default();
+			const defaultBaseGeoR = topicsService.byId(current)?.defaultBaseGeoR || topicsService.default().defaultBaseGeoR;
 			return this._replaceForEnvironment(defaultBaseGeoR);
 		};
 
