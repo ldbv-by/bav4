@@ -6,6 +6,7 @@ import { Request as CesiumRequest, ImageryLayer, Resource, UrlTemplateImageryPro
 import { UnavailableGeoResourceError } from '@src/domain/errors';
 import { GeoResourceAuthenticationType, GeoResourceTypes } from '@src/domain/geoResources';
 import { $injector } from '@src/injection';
+import { requestBlobBAA, requestBlobWithAuthInterceptor } from '@src/services/provider/blobRequest.provider';
 
 const Default_WMS_Version = '1.1.1';
 const Default_WMS_TileWidth = 512;
@@ -50,8 +51,8 @@ export class CsLayerService {
 		 * Here we just check if a BA-authenticated GeoResource can access its credentials.
 		 * Note: This does not mean that the concrete loader of the GeoResource actually supports BAA.
 		 */
+		const credential = baaCredentialService.get(geoResource.url);
 		if (geoResource.authenticationType === GeoResourceAuthenticationType.BAA && geoResource.url) {
-			const credential = baaCredentialService.get(geoResource.url);
 			if (!credential) {
 				throw new UnavailableGeoResourceError(
 					`No credential available for GeoResource with id '${geoResource.id}' and url '${geoResource.url}'`,
@@ -67,18 +68,22 @@ export class CsLayerService {
 				break;
 			}
 			case GeoResourceTypes.WMS: {
-				const wmsImageryProvider = this._createWebMapServiceImageryProvider({
-					url: geoResource.url,
-					layers: geoResource.layers,
-					tileWidth: Default_WMS_TileWidth,
-					tileHeight: Default_WMS_TileHeight,
-					parameters: {
-						format: geoResource.format,
-						version: Default_WMS_Version,
-						transparent: true, // enforces to treat alpha channel of non-opaque wms as transparent
-						...geoResource.extraParams
-					}
-				});
+				const wmsImageryProvider = this._createWebMapServiceImageryProvider(
+					{
+						url: geoResource.url,
+						layers: geoResource.layers,
+						tileWidth: Default_WMS_TileWidth,
+						tileHeight: Default_WMS_TileHeight,
+						parameters: {
+							format: geoResource.format,
+							version: Default_WMS_Version,
+							transparent: true, // enforces to treat alpha channel of non-opaque wms as transparent
+							...geoResource.extraParams
+						}
+					},
+					geoResource.id,
+					credential
+				);
 
 				/*
 				switch (geoResource.authenticationType) {
@@ -157,73 +162,32 @@ export class CsLayerService {
 	 * @param {WebMapServiceImageryProvider.ConstructorOptions} options
 	 * @returns WebMapServiceImageryService
 	 */
-	_createWebMapServiceImageryProvider(options) {
-		const requestFunction = async (request, resource) => {
-			const {
-				HttpService: httpService,
-				ConfigService: configService,
-				GeoResourceService: geoResourceService
-			} = $injector.inject('HttpService', 'ConfigService', 'GeoResourceService');
-
-			try {
-
-				//#### CESIUM INTERNAL
-				// TODO Comment why
-				// S. ImageryProvider resource.fetchImage + Resource.fetchImage
+	_createWebMapServiceImageryProvider(options, geoResourceId, credential) {
+		const requestFunction = async (request) => {
 				const flipY = true;
 				const skipColorSpaceConversion = false;
-				const preferImageBitmap = true;
 
-				const createDefer = () => {
-					let resolve;
-					let reject;
-					const promise = new Promise(function (res, rej) {
-						resolve = res;
-						reject = rej;
+				const url = request.url;
+				const promise = credential ? requestBlobBAA(url, geoResourceId, credential) : requestBlobWithAuthInterceptor(url, geoResourceId);
+
+				return promise.then((blob) => {
+					// Uses cesiums wrapper function to create an Image bitmap
+					// it is internally very similar to JS createImageBitmap method
+					return Resource.createImageBitmapFromBlob(blob, {
+						flipY: flipY,
+						premultiplyAlpha: false,
+						skipColorSpaceConversion: skipColorSpaceConversion,
 					});
-
-					return {
-						resolve: resolve,
-						reject: reject,
-						promise: promise,
-					};
-				}
-				// #### CESIUM INTERNAL END
-
-				//const { username, password } = credential;
-				const response = await httpService.get(request.url, {
-					timeout: 3000,
-					headers: new Headers({
-						//	Authorization: `Basic ${encodeBase64(`${username}:${password}`)}`
-					})
 				});
-
-				if (response.status !== 200) {
-					//return handleUnexpectedStatusCode(geoResourceId, response);
-				}
-
-				const deferred = createDefer();
-				Resource._Implementations.createImage(
-					request,
-					resource.isCrossOriginUrl,
-					deferred,
-					flipY,
-					skipColorSpaceConversion,
-					preferImageBitmap,
-				);
-
-				return deferred.promise;
-			} catch (error) {
-				throw new UnavailableGeoResourceError(error.message /* geoResourceId */);
-			}
 		};
 
-		//const resource = new Resource({ url: options.url, request: this._createProxyRequest(requestFunction) });
-		//options.url = resource;
 		const provider = new WebMapServiceImageryProvider(options);
 		const originalRequestImage = provider.requestImage.bind(provider);
+
+		// Overrides requestImage to enforce proxy usage, as Cesium's internal 
+		// request handling prevents passing custom request or cancel functions.
 		provider.requestImage = (x, y, level, request) => {
-			return originalRequestImage(x, y, level, this._createProxyRequest(request, provider._resource, requestFunction));
+			return originalRequestImage(x, y, level, this._createProxyRequest(request, requestFunction));
 		};
 
 		return provider;
