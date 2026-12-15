@@ -153,13 +153,13 @@ describe('LayersPlugin', () => {
 				setCurrent('topicId');
 				const instanceUnderTest = new LayersPlugin();
 
-				vi.spyOn(geoResourceServiceMock, 'all').mockReturnValue([
+				spyOn(geoResourceServiceMock, 'all').and.returnValue([
 					new XyzGeoResource('some1', 'someLabel1', 'someUrl1'),
 					new XyzGeoResource(configuredBgId, 'someLabel0', 'someUrl0')
 				]);
-				vi.spyOn(topicsServiceMock, 'byId').mockReturnValue(new Topic('topicId', 'label', 'description'));
-				vi.spyOn(topicsServiceMock, 'default').mockReturnValue(new Topic('default', 'label', 'description', null, configuredBgId));
-				const replaceForRetinaDisplaySpy = vi.spyOn(instanceUnderTest, '_replaceForEnvironment').mockImplementation((id) => id);
+				spyOn(topicsServiceMock, 'byId').and.returnValue(new Topic('topicId', 'label', 'description'));
+				spyOn(topicsServiceMock, 'default').and.returnValue(new Topic('default', 'label', 'description', null, configuredBgId));
+				const replaceForRetinaDisplaySpy = spyOn(instanceUnderTest, '_replaceForEnvironment').and.callFake((id) => id);
 
 				instanceUnderTest._addLayersFromConfig();
 
