@@ -6,7 +6,7 @@ import { Request as CesiumRequest, ImageryLayer, Resource, UrlTemplateImageryPro
 import { UnavailableGeoResourceError } from '@src/domain/errors';
 import { GeoResourceAuthenticationType, GeoResourceTypes } from '@src/domain/geoResources';
 import { $injector } from '@src/injection';
-import { requestBlobBAA, requestBlobWithAuthInterceptor } from '@src/services/provider/blobRequest.provider';
+import { getBvvBaaCsRequestFunction } from '../utils/csLoadFunction.provider';
 
 const Default_WMS_Version = '1.1.1';
 const Default_WMS_TileWidth = 512;
@@ -18,7 +18,9 @@ const Default_WMS_TileHeight = 512;
  * @author herrmutig
  */
 export class CsLayerService {
-	constructor() {}
+	constructor(wmsRequestFunctionProvider = getBvvBaaCsRequestFunction) {
+		this._wmsRequestFunctionProvider = wmsRequestFunctionProvider;
+	}
 
 	/**
 	 *
@@ -85,19 +87,6 @@ export class CsLayerService {
 					credential
 				);
 
-				/*
-				switch (geoResource.authenticationType) {
-					case GeoResourceAuthenticationType.BAA: {
-						imageWmsSource.setImageLoadFunction(
-							this._imageLoadFunctionProvider(geoResource.id, baaCredentialService.get(geoResource.url), geoResource.maxSize)
-						);
-						break;
-					}
-					default: {
-						imageWmsSource.setImageLoadFunction(this._imageLoadFunctionProvider(geoResource.id, null, geoResource.maxSize));
-					}
-				} */
-
 				// this._registerUpdateIntervalHandler(layer, geoResource, olMap);
 				return [imageryLayerAsProxy(geoResource, new ImageryLayer(wmsImageryProvider))];
 			}
@@ -163,31 +152,14 @@ export class CsLayerService {
 	 * @returns WebMapServiceImageryService
 	 */
 	_createWebMapServiceImageryProvider(options, geoResourceId, credential) {
-		const requestFunction = async (request) => {
-				const flipY = true;
-				const skipColorSpaceConversion = false;
-
-				const url = request.url;
-				const promise = credential ? requestBlobBAA(url, geoResourceId, credential) : requestBlobWithAuthInterceptor(url, geoResourceId);
-
-				return promise.then((blob) => {
-					// Uses cesiums wrapper function to create an Image bitmap
-					// it is internally very similar to JS createImageBitmap method
-					return Resource.createImageBitmapFromBlob(blob, {
-						flipY: flipY,
-						premultiplyAlpha: false,
-						skipColorSpaceConversion: skipColorSpaceConversion,
-					});
-				});
-		};
-
+		const requestFunction = this._wmsRequestFunctionProvider(geoResourceId, credential);
 		const provider = new WebMapServiceImageryProvider(options);
 		const originalRequestImage = provider.requestImage.bind(provider);
 
-		// Overrides requestImage to enforce proxy usage, as Cesium's internal 
+		// Overrides requestImage to enforce proxy usage, as Cesium's internal
 		// request handling prevents passing custom request or cancel functions.
 		provider.requestImage = (x, y, level, request) => {
-			return originalRequestImage(x, y, level, this._createProxyRequest(request, requestFunction));
+			return originalRequestImage(x, y, level, this._createProxyRequest(request, provider._resource, requestFunction));
 		};
 
 		return provider;
@@ -206,15 +178,15 @@ export class CsLayerService {
 		// @ts-ignore
 		return new Proxy(request, {
 			get(target, prop, receiver) {
-				if (prop === 'requestFunction') {
+				if (prop === 'requestFunction' && requestFunction) {
 					return () => {
-						return requestFunction ? requestFunction(target, resource) : undefined;
+						return requestFunction(target, resource);
 					};
 				}
 
-				if (prop === 'cancelFunction') {
+				if (prop === 'cancelFunction' && cancelFunction) {
 					return () => {
-						return cancelFunction ? cancelFunction(target) : undefined;
+						return cancelFunction(target);
 					};
 				}
 

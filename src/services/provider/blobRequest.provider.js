@@ -1,3 +1,6 @@
+/**
+ * @module services/provider/blobRequest_provider
+ */
 import { UnavailableGeoResourceError } from '@src/domain/errors';
 import { $injector } from '@src/injection';
 import { encodeBase64 } from '@src/utils/base64';
@@ -7,7 +10,11 @@ const handleUnexpectedStatusCode = (geoResourceId, response) => {
 	return Promise.reject(new UnavailableGeoResourceError(`Unexpected network status`, geoResourceId, response?.status));
 };
 
-export const requestBlobBAA = async (url, geoResourceId, credential) => {
+export const requestBlobBvv = async (url, geoResourceId, credential) => {
+	return credential ? _requestBlobBAA(url, geoResourceId, credential) : _requestBlobWithAuthInterceptor(url, geoResourceId);
+};
+
+const _requestBlobBAA = async (url, geoResourceId, credential) => {
 	const timeout = 30000;
 	const { HttpService: httpService } = $injector.inject('HttpService');
 
@@ -29,7 +36,7 @@ export const requestBlobBAA = async (url, geoResourceId, credential) => {
 	}
 };
 
-export const requestBlobWithAuthInterceptor = async (url, geoResourceId) => {
+const _requestBlobWithAuthInterceptor = async (url, geoResourceId) => {
 	const timeout = 30000;
 	const { HttpService: httpService, GeoResourceService: geoResourceService } = $injector.inject('HttpService', 'GeoResourceService');
 
