@@ -7,7 +7,7 @@ import exclamationTriangleSvg from '@src/assets/icons/exclamation-triangle-fill.
 import infoSvg from '@src/assets/icons/info.svg';
 import peopleSvg from '@src/assets/icons/people.svg';
 import timeSvg from '@src/assets/icons/time.svg';
-import { GeoResourceFuture, GeoResourceTypes, OafGeoResource, VectorSourceType } from '@src/domain/geoResources';
+import { FEATURE_COLLECTION_GEORESOURCE_ID, GeoResourceFuture, GeoResourceTypes, OafGeoResource, VectorSourceType } from '@src/domain/geoResources';
 import { LayerState, SwipeAlignment } from '@src/domain/layer';
 import { $injector } from '@src/injection';
 import { MenuTypes } from '@src/modules/commons/components/overflowMenu/OverflowMenu';
@@ -160,7 +160,7 @@ export class LayerItem extends AbstractMvuContentPanel {
 	 * @override
 	 */
 	createView(model) {
-		const translate = (key) => this.#translationService.translate(key);
+		const translate = (key, params = []) => this.#translationService.translate(key, params);
 		const { layerProperties, layerItemProperties, isLayerSwipeActive } = model;
 
 		if (!layerProperties) {
@@ -327,8 +327,16 @@ export class LayerItem extends AbstractMvuContentPanel {
 		const toggleExclusiveVisible = () => this._applyExclusiveVisible(layerProperties.id);
 
 		const remove = () => {
-			//state store change -> implicit call of #render()
-			removeLayer(layerProperties.id);
+			if (layerProperties.geoResourceId === FEATURE_COLLECTION_GEORESOURCE_ID) {
+				const confirmText = `${translate('global_featureCollection_remove_layer', [translate('global_featureCollection_layer_label')])}`;
+				if (confirm(confirmText)) {
+					//state store change -> implicit call of #render()
+					removeLayer(layerProperties.id);
+				}
+			} else {
+				//state store change -> implicit call of #render()
+				removeLayer(layerProperties.id);
+			}
 		};
 
 		const openSettings = () => {

@@ -68,6 +68,7 @@ import { BvvRoutingService } from '@src/services/RoutingService';
 import { SecurityService } from '@src/services/SecurityService';
 import { ShareService } from '@src/services/ShareService';
 import { SourceTypeService } from '@src/services/SourceTypeService';
+import { StorageService } from '@src/services/StorageService';
 import { StoreService } from '@src/services/StoreService';
 import { TopicsService } from '@src/services/TopicsService';
 import { TranslationService } from '@src/services/TranslationService';
@@ -115,6 +116,7 @@ $injector
 	.registerSingleton('RoutingService', new BvvRoutingService())
 	.register('PredefinedConfigurationService', BvvPredefinedConfigurationService)
 	.registerSingleton('GeoResourceLegendService', new GeoResourceLegendService())
+	.register('StorageService', StorageService)
 	.registerSingleton('GlobalErrorPlugin', new GlobalErrorPlugin())
 	.registerSingleton('AuthPlugin', new AuthPlugin())
 	.registerSingleton('EmbedReadyPlugin', new EmbedReadyPlugin())

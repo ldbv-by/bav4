@@ -1,4 +1,4 @@
-import { VectorGeoResource, VectorSourceType, WmsGeoResource } from '@src/domain/geoResources.js';
+import { FEATURE_COLLECTION_GEORESOURCE_ID, VectorGeoResource, VectorSourceType, WmsGeoResource } from '@src/domain/geoResources.js';
 import { Tools } from '@src/domain/tools.js';
 import { $injector } from '@src/injection/index.js';
 import { BeforeUnloadPlugin } from '@src/plugins/BeforeUnloadPlugin.js';
@@ -140,6 +140,26 @@ describe('BeforeUnloadPlugin', () => {
 					const addEventListenerSpy = vi.spyOn(window, 'addEventListener').mockImplementation(() => {});
 					const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener').mockImplementation(() => {});
 					const gr = new VectorGeoResource('geoResourceId', 'label', VectorSourceType.GEOJSON).markAsLocalData(false);
+					const store = setup();
+					const instanceUnderTest = new BeforeUnloadPlugin();
+					vi.spyOn(geoResourceServiceMock, 'resolve').mockReturnValue([gr]);
+					const byIdSpy = vi.spyOn(geoResourceServiceMock, 'byId').mockReturnValue(gr);
+
+					await instanceUnderTest.register(store);
+
+					addLayer('id0', { geoResourceId: gr.id });
+
+					expect(removeEventListenerSpy).toHaveBeenCalled();
+					expect(addEventListenerSpy).not.toHaveBeenCalled();
+					expect(byIdSpy).toHaveBeenCalledExactlyOnceWith(gr.id);
+				});
+			});
+
+			describe('the only active GeoResource is the feature collection', () => {
+				it('does not add a "beforeunload" event listener', async () => {
+					const addEventListenerSpy = vi.spyOn(window, 'addEventListener').mockImplementation(() => {});
+					const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener').mockImplementation(() => {});
+					const gr = new VectorGeoResource(FEATURE_COLLECTION_GEORESOURCE_ID, 'label', VectorSourceType.GEOJSON).markAsLocalData(true);
 					const store = setup();
 					const instanceUnderTest = new BeforeUnloadPlugin();
 					vi.spyOn(geoResourceServiceMock, 'resolve').mockReturnValue([gr]);
