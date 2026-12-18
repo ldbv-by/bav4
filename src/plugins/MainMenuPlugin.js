@@ -32,6 +32,8 @@ export class MainMenuPlugin extends BaPlugin {
 		// @ts-ignore
 		if (isNumber(tabId) && Object.values(TabIds).includes(tabId) && tabId !== TabIds.ROUTING) {
 			setTab(tabId);
+		} else if (queryParams.get(QueryParameters.TOPIC)) {
+			setTab(TabIds.TOPICS);
 		} else {
 			// set default tab id
 			setTab(MainMenuPlugin.DEFAULT_TAB_ID);
