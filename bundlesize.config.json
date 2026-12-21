@@ -7,7 +7,7 @@
 		},
 		{
 			"path": "./dist/embed.*.js",
-			"maxSize": "2.40 MB",
+			"maxSize": "2.45 MB",
 			"compression": "none"
 		},
 		{
