@@ -3,7 +3,7 @@
 	"dependencies": {
 		"@geoblocks/ol-maplibre-layer": "2.0.0",
 		"chart.js": "4.6.3",
-		"dompurify": "3.5.1",
+		"dompurify": "3.5.2",
 		"geographiclib-geodesic": "2.2.0",
 		"lit-html": "3.3.3",
 		"maplibre-gl": "6.22.0",
