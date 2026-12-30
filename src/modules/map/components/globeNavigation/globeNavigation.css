@@ -52,7 +52,7 @@
 	bottom: 0.5em;
 	left: 0.5em;
 	right: 0.5em;
-	width: 13.5em !important;
+	width: 11.5em !important;
 	transform: rotate(180deg);
 }
 .skew-slider {
@@ -101,15 +101,15 @@
 }
 .reset-button {
 	background: var(--primary-bg-color);
-	height: 2.5em;
-	width: 2.5em;
+	height: 2.8em;
+	width: 2.8em;
 	display: inline-block;
 	position: absolute;
-	right: 16.2em;
+	right: 0.2em;
 	bottom: 0.2em;
 	border-radius: 2em;
 	transform: scale(0.8);
-	padding: 0.2em;
+	padding: 0.4em;
 }
 
 #skew-slider::-webkit-slider-thumb {
