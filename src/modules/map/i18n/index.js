@@ -3,6 +3,7 @@ import { provide as attributionInfoProvider } from './attributionInfo.provider';
 import { provide as contextMenuProvider } from './contextMenu.provider';
 import { provide as fullScreenButton } from './fullScreenButton.provider';
 import { provide as geolocationButtonProvide } from './geolocationButton.provider';
+import { provide as globeNavigationProvider } from './globeNavigation.provider';
 import { provide as infoButtonProvide } from './infoButton.provider';
 import { provide as layerSwipeSliderProvider } from './layerSwipeSlider.provider';
 import { provide as activeStatButtonsProvider } from './mapInteractionButtonContainer.provider';
@@ -14,6 +15,7 @@ const { TranslationService: translationService } = $injector.inject('Translation
 translationService.register('infoButtonProvider', infoButtonProvide);
 translationService.register('zoomButtonsProvider', zoomButtonsProvide);
 translationService.register('geolocationButtonProvider', geolocationButtonProvide);
+translationService.register('globeNavigationProvider', globeNavigationProvider);
 translationService.register('contextMenuProvider', contextMenuProvider);
 translationService.register('attributionInfoProvider', attributionInfoProvider);
 translationService.register('rotationButtonProvider', rotationButtonProvider);
